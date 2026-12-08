@@ -103,9 +103,9 @@ export function SwarmCanvas() {
       lookX += (aimX - lookX) * Math.min(1, dt * 3);
       lookY += (aimY - lookY) * Math.min(1, dt * 3);
 
-      const centerX = compact ? width * 0.5 : width * 0.66;
+      const centerX = compact ? width * 0.5 : width * 0.71;
       const centerY = compact ? height * 0.31 : height * 0.5;
-      const scale = compact ? Math.min(width * 0.29, height * 0.15) : Math.min(width * 0.215, height * 0.32);
+      const scale = compact ? Math.min(width * 0.29, height * 0.15) : Math.min(width * 0.18, height * 0.3);
       renderer.render({
         time: t,
         stage,

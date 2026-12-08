@@ -7,9 +7,9 @@ import { lockScroll, onScroll, unlockScroll } from "@/lib/scroll";
 import { LocalTime } from "./LocalTime";
 
 const links = [
-  { id: "about", label: "About" },
-  { id: "expertise", label: "Expertise" },
   { id: "projects", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "expertise", label: "Tools" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -135,7 +135,7 @@ export function Navbar() {
 
           <div className="nav__right">
             <span className="label nav__time">
-              Vienna <LocalTime />
+              Austria <LocalTime />
             </span>
             <a href="#contact" className="button button--small" data-magnetic>
               <span className="roll">
@@ -180,7 +180,7 @@ export function Navbar() {
             GitHub <ArrowUpRight size={14} aria-hidden="true" />
           </a>
           <span className="label">
-            Vienna <LocalTime />
+            Austria <LocalTime />
           </span>
         </div>
       </div>

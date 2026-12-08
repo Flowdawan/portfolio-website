@@ -21,22 +21,22 @@ export function Contact() {
         </div>
 
         <p className="contact__pre" data-reveal>
-          Have a complex idea?
+          A product, a role, or a question about one of the experiments
         </p>
-        {/* Arrives as cold ash, then catches fire letter by letter — the intro's forge, once more. */}
+        {/* Arrives as a faint impression, then is inked letter by letter. */}
         <h2 className="contact__title" id="contact-title" data-reveal="lines" data-forge-scene>
-          <span className="sr-only">Let&apos;s make it feel inevitable.</span>
+          <span className="sr-only">Send me the problem.</span>
           <span className="line">
-            <ForgeLine text="Let's make it" />
+            <ForgeLine text="Send me" />
           </span>
           <span className="line">
-            <ForgeLine className="contact__accent" text="feel inevitable." />
+            <ForgeLine className="contact__accent" text="the problem." />
           </span>
         </h2>
 
         <div className="contact__row">
           <p className="contact__copy" data-reveal>
-            If you&apos;ve made it this far, grab another coffee or tea and tell me what you&apos;re thinking about.
+            Email works best — I read everything myself. For anything sensitive, encrypt it with the PGP key below.
           </p>
           <div className="contact__email" data-reveal>
             <a className="email-link" href={`mailto:${contact.email}`} data-magnetic data-cursor="Write">
@@ -76,7 +76,6 @@ export function Footer() {
           <span className="brand__name">Florian</span>
           <span className="brand__dot" aria-hidden="true" />
         </a>
-        <p className="footer__claim">Software, AI &amp; intelligent workflows.</p>
         <div className="footer__actions">
           <ReplayIntro />
           <a href="#home" className="link-arrow">
@@ -94,9 +93,9 @@ export function Footer() {
       </div>
 
       <div className="container footer__bottom">
-        <p>© {new Date().getFullYear()} Florian · Built in Austria</p>
+        <p>© {new Date().getFullYear()} Florian</p>
         <p>
-          Vienna <LocalTime />
+          Austria <LocalTime />
         </p>
         <p>Set in Host Grotesk &amp; Geist Mono</p>
       </div>
