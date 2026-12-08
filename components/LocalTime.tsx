@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-// Live Vienna time. Rendered as "--:--" on the server and hydrated on the client
+// Live local time in Austria (Europe/Vienna). Rendered as "--:--" on the server and hydrated on the client
 // without a mismatch, then ticks once a minute.
 
 // Created lazily: loading time-zone data is surprisingly expensive, so it

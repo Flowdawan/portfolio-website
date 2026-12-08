@@ -1,9 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
-import type { CSSProperties } from "react";
 import { contact, projects } from "@/data/portfolio";
 import { GitHubMark } from "./GitHubMark";
-import { LivePreview } from "./LivePreview";
+import { LabStack } from "./LabStack";
 import { SherlMock } from "./SherlMock";
+
+const host = (url?: string) => (url ? url.replace(/^https?:\/\//, "").replace(/\/$/, "") : "");
 
 export function Projects() {
   const featured = projects.find((project) => project.featured) ?? projects[0];
@@ -15,29 +16,33 @@ export function Projects() {
         <header className="section-head section-head--split">
           <div>
             <p className="kicker" data-reveal>
-              <span>03</span>Selected work
+              <span>01</span>Selected work
             </p>
             <h2 className="section-title" id="work-title" data-reveal="lines">
               <span className="line">
-                <span>Built to be used.</span>
+                <span>One product.</span>
               </span>
               <span className="line">
                 <span>
-                  <em>Made to be remembered.</em>
+                  <em>Four experiments.</em>
                 </span>
               </span>
             </h2>
           </div>
           <p className="section-lede" data-reveal>
-            Products and experiments — from a multiplayer party game to playable explainers. Every preview below is
-            running live: move your cursor over it.
+            Sherl is a live multiplayer game. The lab is where I try ideas in public — every plate below runs in your
+            browser, right now.
           </p>
         </header>
 
-        <article className="feature" data-reveal data-tilt>
-          <div className="feature__visual">
+        <article className="feature" data-reveal>
+          <figure className="feature__visual">
+            <figcaption className="plate-caption">
+              <span>Plate 01 — {featured.title}, round 4 of 8</span>
+              <span>{host(featured.live)}</span>
+            </figcaption>
             <SherlMock />
-          </div>
+          </figure>
           <div className="feature__copy">
             <p className="feature__index">
               <span>01</span>
@@ -63,51 +68,16 @@ export function Projects() {
           </div>
         </article>
 
-        <div className="lab">
-          {lab.map((project, index) => (
-            <article
-              className="lab-card"
-              data-reveal
-              data-preview-host
-              data-spotlight
-              data-cursor="Open"
-              style={{ "--delay": index % 2 } as CSSProperties}
-              key={project.title}
-            >
-              <div className="lab-card__preview">
-                {project.preview && <LivePreview kind={project.preview} />}
-                <span className="lab-card__number">0{index + 2}</span>
-                {project.previewHint && <span className="lab-card__hint">{project.previewHint}</span>}
-                <span className="lab-card__open" aria-hidden="true">
-                  <ArrowUpRight size={20} strokeWidth={1.8} />
-                </span>
-              </div>
-              <div className="lab-card__body">
-                <p className="eyebrow">{project.eyebrow}</p>
-                <h3>
-                  <a className="lab-card__link" href={project.live ?? project.github} target="_blank" rel="noopener noreferrer">
-                    {project.title}
-                  </a>
-                </h3>
-                <p className="lab-card__desc">{project.description}</p>
-                <ul className="tags" aria-label="Tags">
-                  {project.tags.map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
-                <span className="lab-card__cta" aria-hidden="true">
-                  {project.actionLabel ?? "Open"} <ArrowUpRight size={15} strokeWidth={1.8} />
-                </span>
-              </div>
-            </article>
-          ))}
+        <div className="lab-head" data-reveal>
+          <p className="kicker kicker--quiet">The lab</p>
         </div>
+        <LabStack projects={lab} firstNumber={2} />
 
         <div className="work__more" data-reveal>
-          <p>More experiments live in the lab.</p>
+          <p>More experiments live on GitHub.</p>
           <a href={contact.repositories} target="_blank" rel="noopener noreferrer" className="link-arrow">
             <GitHubMark width={17} height={17} />
-            View all GitHub repositories
+            All repositories
             <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
           </a>
         </div>

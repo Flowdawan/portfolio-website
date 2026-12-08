@@ -1,29 +1,40 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
+import { contact, projects } from "@/data/portfolio";
 import { ForgeLine } from "./Forge";
+import { LocalTime } from "./LocalTime";
 
 const late = (order: number) => ({ "--late": order }) as CSSProperties;
 
 export function Hero() {
+  const current = projects.find((project) => project.featured);
+
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="container hero__inner">
         <div className="hero__meta" data-late style={late(0)}>
           <p className="label hero__who">
             <span className="status-dot" aria-hidden="true" />
-            Florian — Software &amp; AI Engineer
+            Florian — Software &amp; AI engineer
           </p>
-          <p className="label">Based in Austria</p>
-          <p className="label">47.52° N, 14.55° E</p>
-          <p className="label hero__time">Portfolio — 2026</p>
+          {current?.live && (
+            <a className="label hero__current" href={current.live} target="_blank" rel="noopener noreferrer">
+              Currently building {current.title}
+              <ArrowUpRight size={12} strokeWidth={2} aria-hidden="true" />
+            </a>
+          )}
+          <p className="label hero__place">Austria · CET</p>
+          <p className="label hero__time">
+            Local time <LocalTime />
+          </p>
         </div>
 
         <h1 className="hero__title" id="hero-title">
-          <span className="sr-only">Building software that thinks ahead.</span>
-          <ForgeLine className="hero__line" text="Building" />
-          <ForgeLine className="hero__line" text="software that" />
+          <span className="sr-only">Android, web, and the AI inside them.</span>
+          <ForgeLine className="hero__line" text="Android, web," />
+          <ForgeLine className="hero__line" text="and the AI" />
           <span className="hero__line hero__line--last" aria-hidden="true">
-            <ForgeLine text="thinks ahead" />
+            <ForgeLine text="inside them" />
             <span className="hero__mark" data-late style={late(2)} />
           </span>
         </h1>
@@ -33,28 +44,28 @@ export function Hero() {
             (00) — Intro
           </p>
           <p className="hero__intro" data-late style={late(1)}>
-            I design and engineer modern products, AI systems and intelligent workflows — from the first idea to
-            secure production.
+            Android and web developer from Austria. I studied Computer Science and Digital Communication, and now I
+            mostly build LLM features, agents and RAG into real products — plus the pipelines and security around them.
           </p>
           <div className="hero__actions" data-late style={late(2)}>
             <a href="#projects" className="button button--primary" data-magnetic>
               <span className="roll">
-                <span>Selected work</span>
-              </span>
-              <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden="true" />
-            </a>
-            <a href="#about" className="button button--ghost" data-magnetic>
-              <span className="roll">
-                <span>About me</span>
+                <span>See the work</span>
               </span>
               <ArrowDown size={17} strokeWidth={1.8} aria-hidden="true" />
+            </a>
+            <a href={`mailto:${contact.email}`} className="button button--ghost" data-magnetic>
+              <span className="roll">
+                <span>{contact.email}</span>
+              </span>
+              <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden="true" />
             </a>
           </div>
         </div>
 
         <div className="hero__foot" data-late style={late(3)}>
-          <p className="label">Available for select projects · 2026</p>
-          <a href="#about" className="scroll-cue" aria-label="Scroll to the about section">
+          <p className="label">Available for select projects</p>
+          <a href="#projects" className="scroll-cue" aria-label="Scroll to the selected work">
             Scroll <i aria-hidden="true" />
           </a>
         </div>

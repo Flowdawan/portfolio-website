@@ -26,6 +26,16 @@
   color: var(--ink);
 }
 
+.hero__current {
+  gap: 6px;
+  color: var(--ink);
+  transition: color 0.25s;
+}
+
+.hero__current:hover {
+  color: var(--signal);
+}
+
 .hero__time {
   justify-self: end;
 }
@@ -189,9 +199,14 @@ html.forge-cold .forge-ch:not(.is-hot) {
     row-gap: 4px;
   }
 
-  .hero__meta p:nth-child(2),
-  .hero__meta p:nth-child(3) {
+  .hero__current,
+  .hero__place,
+  .hero__time {
     display: none;
+  }
+
+  .hero__meta {
+    grid-template-columns: 1fr;
   }
 
   .hero__line--last {
