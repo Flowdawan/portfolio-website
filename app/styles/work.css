@@ -53,8 +53,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: auto;
-  padding-bottom: 40px;
   color: var(--ink);
   font-family: var(--font-code);
   font-size: 0.7rem;
@@ -81,7 +79,7 @@
 }
 
 .feature__copy .eyebrow {
-  margin-top: 40px;
+  margin-top: clamp(28px, 3.4vw, 48px);
 }
 
 .feature__copy h3 {
@@ -393,15 +391,15 @@
 }
 
 .sherl__float--room {
-  top: 30%;
-  left: -38%;
+  top: 4%;
+  left: -34%;
   rotate: 5deg;
   animation: float 6s ease-in-out infinite;
 }
 
 .sherl__float--pot {
-  right: -36%;
-  bottom: 18%;
+  right: -34%;
+  bottom: 3%;
   rotate: 6deg;
   animation: float 7s ease-in-out -2.5s infinite;
 }
@@ -422,35 +420,129 @@
 }
 
 /* ------------------------------------------------------------------
-   Lab — experiments with live previews
+   Plates — printed figures with crop marks and a mono caption
    ------------------------------------------------------------------ */
-.lab {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  row-gap: clamp(48px, 6vw, 88px);
-  margin-top: clamp(80px, 10vw, 140px);
+.plate-caption {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink-2);
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
-.lab-card {
+/* Four L-shaped crop marks just outside the corners of the top sheet. */
+.lab-plate__sheet::before {
+  position: absolute;
+  inset: var(--o);
+  background:
+    linear-gradient(var(--ink-3), var(--ink-3)) 0 calc(var(--m) - 1px) / var(--m) 1px,
+    linear-gradient(var(--ink-3), var(--ink-3)) calc(var(--m) - 1px) 0 / 1px var(--m),
+    linear-gradient(var(--ink-3), var(--ink-3)) 100% calc(var(--m) - 1px) / var(--m) 1px,
+    linear-gradient(var(--ink-3), var(--ink-3)) calc(100% - var(--m) + 1px) 0 / 1px var(--m),
+    linear-gradient(var(--ink-3), var(--ink-3)) 0 calc(100% - var(--m) + 1px) / var(--m) 1px,
+    linear-gradient(var(--ink-3), var(--ink-3)) calc(var(--m) - 1px) 100% / 1px var(--m),
+    linear-gradient(var(--ink-3), var(--ink-3)) 100% calc(100% - var(--m) + 1px) / var(--m) 1px,
+    linear-gradient(var(--ink-3), var(--ink-3)) calc(100% - var(--m) + 1px) 100% / 1px var(--m);
+  background-repeat: no-repeat;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+  --m: 12px;
+  --o: -9px;
+}
+
+/* ------------------------------------------------------------------
+   Lab — a stack of plates you flick through (Swiper, creative effect)
+   ------------------------------------------------------------------ */
+.lab-head {
+  margin-top: clamp(80px, 9vw, 130px);
+}
+
+.lab {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: 36px;
+  margin-top: clamp(28px, 3vw, 44px);
+}
+
+.lab__stage {
+  min-width: 0;
+  grid-column: 1 / 3;
+  /* Room for the sheets underneath, which sit a little lower and to the right. */
+  padding: 0 10% 13% 0;
+}
+
+/* Higher specificity than Swiper's own `.swiper { overflow: hidden }`, whose
+   stylesheet may load after this one. */
+.lab .swiper.lab__swiper {
+  overflow: visible;
+}
+
+.lab__swiper:not(.swiper-initialized) .swiper-slide:not(:first-child) {
+  visibility: hidden;
+}
+
+/* Swiper's creative effect clips slides; the sheets need their edge, shadow
+   and crop marks to read as paper. */
+.lab__swiper.swiper-creative .lab-plate {
+  height: auto;
+  overflow: visible;
+}
+
+.lab-plate__sheet {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding-top: 14px;
-  border-top: 1px solid var(--ink);
-  isolation: isolate;
+  gap: 10px;
+  padding: 12px 12px 10px;
+  background: #f5f2eb;
+  box-shadow:
+    0 0 0 1px rgba(20, 18, 16, 0.14),
+    0 1px 0 rgba(20, 18, 16, 0.06),
+    0 22px 28px -24px rgba(20, 18, 16, 0.5);
 }
 
-.lab-card:focus-within {
-  outline: 2px solid var(--signal);
-  outline-offset: 6px;
+.swiper-slide-active .lab-plate__sheet::before {
+  opacity: 1;
 }
 
-.lab-card__preview {
+/* The sheets underneath are a touch darker, so the edges read as a stack. */
+.lab-plate:not(.swiper-slide-active) .lab-plate__sheet {
+  background: #ebe6dd;
+}
+
+.lab-plate__head,
+.lab-plate__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink-2);
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-plate__head span:first-child {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+.lab-plate__preview {
   position: relative;
-  order: 2;
-  margin-top: 14px;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--paper-2);
 }
@@ -460,138 +552,196 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: transform 0.9s var(--ease-out);
 }
 
-.lab-card:hover .preview-canvas {
-  transform: scale(1.02);
+.lab-plate__swipe {
+  display: none;
 }
 
-.lab-card__number {
-  position: absolute;
-  top: 10px;
-  right: 12px;
+@media (hover: none) {
+  .lab-plate__hint {
+    display: none;
+  }
+
+  .lab-plate__swipe {
+    display: inline;
+  }
+}
+
+/* The panel: what is on top of the stack, and the whole index. */
+.lab__panel {
+  display: flex;
+  grid-column: 3 / -1;
+  flex-direction: column;
+}
+
+.lab__controls {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.lab__count {
+  min-width: 5.5em;
   color: var(--ink-3);
   font-family: var(--font-code);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-}
-
-.lab-card__hint {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  padding: 6px 9px 5px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
-  font-family: var(--font-code);
-  font-size: 0.64rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0;
-  translate: 0 6px;
-  transition:
-    opacity 0.35s,
-    translate 0.45s var(--ease-out);
 }
 
-.lab-card:hover .lab-card__hint {
-  opacity: 1;
-  translate: 0 0;
+.lab__count b {
+  color: var(--signal);
+  font-weight: 400;
 }
 
-.lab-card__open {
+.lab__progress {
+  position: relative;
+  height: 1px;
+  margin-right: 8px;
+  background: var(--rule-2);
+}
+
+.lab__progress i {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  inset: -0.5px 0;
+  background: var(--signal);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.lab__step {
   display: grid;
   width: 44px;
   height: 44px;
   place-items: center;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.lab__step:hover {
   background: var(--ink);
   color: var(--paper);
-  transition: background-color 0.3s;
 }
 
-.lab-card__open svg {
-  transition: transform 0.5s var(--ease-out);
+.lab__detail {
+  padding-top: clamp(28px, 3.4vw, 48px);
 }
 
-.lab-card:hover .lab-card__open {
-  background: var(--signal);
+.lab__detail > * {
+  animation: type-in 0.6s var(--ease-out) both;
 }
 
-.lab-card:hover .lab-card__open svg {
-  transform: rotate(45deg);
+.lab__detail > :nth-child(2) {
+  animation-delay: 0.05s;
 }
 
-.lab-card__body {
-  display: contents;
+.lab__detail > :nth-child(3) {
+  animation-delay: 0.1s;
 }
 
-.lab-card .eyebrow {
-  order: 0;
+.lab__detail > :nth-child(n + 4) {
+  animation-delay: 0.15s;
 }
 
-.lab-card h3 {
-  order: 1;
-  margin-top: 10px;
-  font-size: clamp(2rem, 3.6vw, 3.6rem);
-  font-weight: 560;
-  line-height: 0.92;
-  letter-spacing: -0.055em;
+.lab__detail h3 {
+  margin-top: 12px;
+  font-size: clamp(2.3rem, 4.6vw, 4.8rem);
+  font-weight: 580;
+  line-height: 0.88;
+  letter-spacing: -0.06em;
   text-transform: uppercase;
 }
 
-.lab-card__link::after {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  content: "";
-}
-
-.lab-card__link:focus-visible {
-  outline: none;
-}
-
-.lab-card__desc {
-  order: 3;
-  max-width: 52ch;
-  margin-top: 18px;
+.lab__desc {
+  max-width: 44ch;
+  margin-top: 20px;
   color: var(--ink-2);
-  font-size: 0.97rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
 
-.lab-card .tags {
-  order: 4;
+.lab__open {
+  align-self: flex-start;
+  min-width: 220px;
+  margin-top: 26px;
 }
 
-.lab-card__cta {
-  display: inline-flex;
-  order: 5;
-  align-items: center;
-  gap: 8px;
-  margin-top: 22px;
+.lab__index {
+  margin-top: auto;
+  padding-top: clamp(36px, 4vw, 56px);
+}
+
+.lab__index li {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  border-top: 1px solid var(--rule-2);
+}
+
+.lab__index li:last-child {
+  border-bottom: 1px solid var(--rule-2);
+}
+
+.lab__index button {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--ink-3);
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.lab__index button:hover,
+.lab__index li[data-active] button {
   color: var(--ink);
+}
+
+.lab__index-num {
   font-family: var(--font-code);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  transition: color 0.25s;
+  font-size: 0.7rem;
 }
 
-.lab-card__cta svg {
-  transition: transform 0.45s var(--ease-out);
-}
-
-.lab-card:hover .lab-card__cta {
+.lab__index li[data-active] .lab__index-num {
   color: var(--signal);
 }
 
-.lab-card:hover .lab-card__cta svg {
-  transform: translate(3px, -3px);
+.lab__index-title {
+  font-size: 1.02rem;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+}
+
+.lab__index-kind {
+  font-family: var(--font-code);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab__index a {
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  transition: color 0.2s;
+}
+
+.lab__index a:hover {
+  color: var(--signal);
+}
+
+@keyframes type-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
 }
 
 .work__more {
@@ -656,11 +806,6 @@
     padding-top: 28px;
   }
 
-  .feature__index {
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-
   .feature__copy .eyebrow {
     margin-top: 28px;
   }
@@ -668,7 +813,24 @@
 
 @media (max-width: 900px) {
   .lab {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab__stage,
+  .lab__panel {
+    grid-column: 1 / -1;
+  }
+
+  .lab__stage {
+    padding: 0 6% 9% 0;
+  }
+
+  .lab__detail {
+    padding-top: 24px;
+  }
+
+  .lab__index-kind {
+    display: none;
   }
 }
 

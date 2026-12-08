@@ -6,7 +6,8 @@ import type { Sketch, SketchFactory } from "./previews/types";
 
 // Hosts one live sketch. The sketch code is split into its own chunk and only
 // fetched when the card approaches the viewport; the loop runs only while the
-// card is visible and the tab is active.
+// card is visible, the tab is active and the host is not marked
+// `data-inactive` (e.g. a plate lying underneath the top of the stack).
 
 const loaders: Record<PreviewKind, () => Promise<{ create: SketchFactory }>> = {
   perceptron: () => import("./previews/perceptron"),
@@ -55,8 +56,10 @@ export function LivePreview({ kind }: { kind: PreviewKind }) {
       raf = requestAnimationFrame(loop);
     };
 
+    const inactive = () => host.hasAttribute("data-inactive");
+
     const start = () => {
-      if (!sketch || reduced || raf || !visible || document.hidden) return;
+      if (!sketch || reduced || raf || !visible || document.hidden || inactive()) return;
       last = performance.now();
       raf = requestAnimationFrame(loop);
     };
@@ -102,6 +105,8 @@ export function LivePreview({ kind }: { kind: PreviewKind }) {
     };
     const onLeave = () => sketch?.pointer(null);
     const onVisibility = () => (document.hidden ? stop() : start());
+    const activity = new MutationObserver(() => (inactive() ? stop() : start()));
+    activity.observe(host, { attributes: true, attributeFilter: ["data-inactive"] });
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
@@ -111,6 +116,7 @@ export function LivePreview({ kind }: { kind: PreviewKind }) {
       stop();
       observer.disconnect();
       resizeObserver.disconnect();
+      activity.disconnect();
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);

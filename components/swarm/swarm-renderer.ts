@@ -119,7 +119,7 @@ void main() {
   float twinkle = 0.78 + 0.22 * sin(uTime * (2.0 + 4.0 * aRand.w) + aRand.y * 9.0);
   // Charcoal: cold dust is ink; only what is moving (re-forming, firing, parted
   // by the cursor) turns signal red.
-  vHeat = clamp(swirl * 0.95 + bonus * 0.9, 0.0, 1.0);
+  vHeat = clamp(swirl * swirl * 0.75 + bonus * 0.9, 0.0, 1.0);
 
   float size;
   if (aRand.z > 1.0) {

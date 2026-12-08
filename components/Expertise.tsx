@@ -3,8 +3,6 @@ import { skillGroups } from "@/data/portfolio";
 import { SkillVisual } from "./SkillVisual";
 import { SwarmCanvas } from "./swarm/SwarmCanvas";
 
-const marqueeWords = ["Design systems", "AI workflows", "Secure software", "Useful automation", "Calm complexity"];
-
 export function Expertise() {
   return (
     <section className="section expertise" id="expertise" aria-labelledby="expertise-title">
@@ -12,29 +10,28 @@ export function Expertise() {
         <header className="section-head section-head--split">
           <div>
             <p className="kicker" data-reveal>
-              <span>02</span>Expertise
+              <span>03</span>Tools
             </p>
             <h2 className="section-title" id="expertise-title" data-reveal="lines">
               <span className="line">
-                <span>One stack.</span>
+                <span>What I</span>
               </span>
               <span className="line">
                 <span>
-                  <em>Many kinds of thinking.</em>
+                  <em>work with.</em>
                 </span>
               </span>
             </h2>
           </div>
           <p className="section-lede" data-reveal>
-            Software, intelligence, infrastructure and security treated as one connected craft — the same embers,
-            forged into a different shape for every job.
+            Four areas, one practice. Keep scrolling: the charcoal redraws itself for each of them.
           </p>
         </header>
       </div>
 
-      {/* Pinned on capable devices (html.swarm-ok): 18,000 embers re-forge into
-          one form per discipline while the copy changes beside them. Elsewhere a
-          plain list with a line drawing per discipline. */}
+      {/* Pinned on capable devices (html.swarm-ok): 18,000 specks of charcoal
+          redraw one figure per area while the copy changes beside them.
+          Elsewhere a plain list with a line drawing per area. */}
       <div className="swarm" data-swarm style={{ "--stages": skillGroups.length } as CSSProperties}>
         <div className="swarm__pin">
           <SwarmCanvas />
@@ -50,7 +47,7 @@ export function Expertise() {
                 >
                   <div className="swarm-stage__top">
                     <span className="swarm-stage__index">{group.index}</span>
-                    <span className="label">{group.skills.length} disciplines</span>
+                    <span className="label">{group.skills.length} tools</span>
                   </div>
                   <h3>{group.title}</h3>
                   <p className="swarm-stage__desc">{group.description}</p>
@@ -62,7 +59,7 @@ export function Expertise() {
                     ))}
                   </ul>
                   <p className="swarm-stage__figure label" aria-hidden="true">
-                    Fig. {group.index} — {group.figure}
+                    Plate {group.index} — {group.figure}
                   </p>
                   <div className="swarm-stage__viz" aria-hidden="true">
                     <SkillVisual kind={group.visual} />
@@ -81,21 +78,6 @@ export function Expertise() {
               <i className="swarm__fuse" />
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="marquee" data-marquee aria-hidden="true">
-        <div className="marquee__track">
-          {[0, 1].map((copy) => (
-            <div className="marquee__group" key={copy}>
-              {marqueeWords.map((word) => (
-                <span className="marquee__item" key={`${copy}-${word}`}>
-                  <em>{word}</em>
-                  <i />
-                </span>
-              ))}
-            </div>
-          ))}
         </div>
       </div>
     </section>

@@ -20,9 +20,9 @@ export default function Home() {
       <Navbar />
       <main id="main-content">
         <Hero />
+        <Projects />
         <About />
         <Expertise />
-        <Projects />
         <Contact />
       </main>
       <Footer />
