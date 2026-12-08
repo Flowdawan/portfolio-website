@@ -59,7 +59,7 @@ export function Expertise() {
                     ))}
                   </ul>
                   <p className="swarm-stage__figure label" aria-hidden="true">
-                    Plate {group.index} — {group.figure}
+                    Fig. {group.index} — {group.figure}
                   </p>
                   <div className="swarm-stage__viz" aria-hidden="true">
                     <SkillVisual kind={group.visual} />

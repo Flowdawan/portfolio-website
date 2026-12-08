@@ -467,6 +467,11 @@
   margin-top: clamp(80px, 9vw, 130px);
 }
 
+/* The tilted sheets and the flicked-off plate may reach past the viewport. */
+.work {
+  overflow-x: clip;
+}
+
 .lab {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -476,6 +481,9 @@
 }
 
 .lab__stage {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  align-self: start;
   min-width: 0;
   grid-column: 1 / 3;
   /* Room for the sheets underneath, which sit a little lower and to the right. */
@@ -516,9 +524,19 @@
   opacity: 1;
 }
 
-/* The sheets underneath are a touch darker, so the edges read as a stack. */
-.lab-plate:not(.swiper-slide-active) .lab-plate__sheet {
+/* The sheets underneath are a touch darker and show no print, so only their
+   edges read — as a stack of paper. */
+.swiper-initialized .lab-plate:not(.swiper-slide-active) .lab-plate__sheet {
   background: #ebe6dd;
+}
+
+.lab-plate__head,
+.lab-plate__foot {
+  transition: opacity 0.3s;
+}
+
+.swiper-initialized .lab-plate:not(.swiper-slide-active) :is(.lab-plate__head, .lab-plate__foot) {
+  opacity: 0;
 }
 
 .lab-plate__head,
@@ -822,6 +840,7 @@
   }
 
   .lab__stage {
+    position: static;
     padding: 0 6% 9% 0;
   }
 

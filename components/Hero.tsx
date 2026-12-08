@@ -45,7 +45,7 @@ export function Hero() {
           </p>
           <p className="hero__intro" data-late style={late(1)}>
             Android and web developer from Austria. I studied Computer Science and Digital Communication, and now I
-            mostly build LLMs, agents and RAG into real products — plus the pipelines and security around them.
+            mostly build LLM features, agents and RAG into real products — plus the pipelines and security around them.
           </p>
           <div className="hero__actions" data-late style={late(2)}>
             <a href="#projects" className="button button--primary" data-magnetic>

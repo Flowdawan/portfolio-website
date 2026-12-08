@@ -200,8 +200,13 @@ html.forge-cold .forge-ch:not(.is-hot) {
   }
 
   .hero__current,
-  .hero__place {
+  .hero__place,
+  .hero__time {
     display: none;
+  }
+
+  .hero__meta {
+    grid-template-columns: 1fr;
   }
 
   .hero__line--last {

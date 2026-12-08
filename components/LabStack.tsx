@@ -14,6 +14,11 @@ import { LivePreview } from "./LivePreview";
 // the plate on top. Only that plate's sketch runs; the sheets underneath keep
 // their last frame.
 //
+// The plates are rendered twice: Swiper's loop only re-orders slides at the
+// edges, and with four slides the stack would run out of sheets underneath.
+// The stack itself is decorative (aria-hidden); the panel carries the content,
+// the controls and a live announcement for assistive technology.
+//
 // Without JavaScript the first plate is shown and every experiment is still
 // linked from the index.
 
@@ -35,8 +40,11 @@ const hostOf = (url?: string) => {
 export function LabStack({ projects, firstNumber }: Props) {
   const swiperRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<SwiperInstance | null>(null);
-  const [active, setActive] = useState(0);
+  // Index into the doubled list of plates (which sheet is on top).
+  const [top, setTop] = useState(0);
+  const active = top % projects.length;
   const total = firstNumber + projects.length - 1;
+  const plates = [...projects, ...projects];
 
   useEffect(() => {
     const element = swiperRef.current;
@@ -48,9 +56,10 @@ export function LabStack({ projects, firstNumber }: Props) {
     void Promise.all([import("swiper"), import("swiper/modules")]).then(([{ default: Swiper }, modules]) => {
       if (disposed) return;
       const instance = new Swiper(element, {
-        modules: [modules.EffectCreative, modules.Keyboard, modules.Mousewheel, modules.A11y],
+        modules: [modules.EffectCreative, modules.Keyboard, modules.Mousewheel],
         effect: "creative",
         loop: true,
+        loopAdditionalSlides: 2,
         speed: reduced ? 0 : 680,
         threshold: 6,
         resistanceRatio: 0.6,
@@ -63,23 +72,16 @@ export function LabStack({ projects, firstNumber }: Props) {
           // …and the sheets underneath sit slightly askew, each a little further down.
           next: { translate: ["3.2%", "4.2%", 0], rotate: [0, 0, 2.2], origin: "center" },
         },
-        keyboard: { enabled: true, onlyInViewport: true },
+        // Page Up/Down keep scrolling the page.
+        keyboard: { enabled: true, onlyInViewport: true, pageUpDown: false },
         mousewheel: { forceToAxis: true, thresholdDelta: 24 },
-        a11y: {
-          containerRoleDescriptionMessage: "stack of plates",
-          itemRoleDescriptionMessage: "plate",
-          slideLabelMessage: "Plate {{index}} of {{slidesLength}}",
-          prevSlideMessage: "Previous plate",
-          nextSlideMessage: "Next plate",
-        },
         on: {
           slideChange(swiper) {
-            setActive(swiper.realIndex);
+            setTop(swiper.realIndex);
           },
         },
       });
       instanceRef.current = instance;
-      element.classList.add("is-ready");
     });
 
     return () => {
@@ -89,40 +91,54 @@ export function LabStack({ projects, firstNumber }: Props) {
     };
   }, []);
 
-  const go = (index: number) => instanceRef.current?.slideToLoop(index);
-  const step = (direction: 1 | -1) => (direction > 0 ? instanceRef.current?.slideNext() : instanceRef.current?.slidePrev());
+  // Jump to the nearer copy of the requested plate.
+  const go = (index: number) => {
+    const instance = instanceRef.current;
+    if (!instance) return;
+    const candidates = [index, index + projects.length];
+    const size = plates.length;
+    const distance = (target: number) => Math.min((target - top + size) % size, (top - target + size) % size);
+    instance.slideToLoop(candidates.sort((a, b) => distance(a) - distance(b))[0]);
+  };
+  const step = (direction: 1 | -1) =>
+    direction > 0 ? instanceRef.current?.slideNext() : instanceRef.current?.slidePrev();
   const current = projects[active];
 
   return (
     <div className="lab" data-reveal>
-      <div className="lab__stage" data-cursor="Drag">
+      <div className="lab__stage" data-cursor="Drag" aria-hidden="true">
         <div className="swiper lab__swiper" ref={swiperRef}>
           <div className="swiper-wrapper">
-            {projects.map((project, index) => (
-              <div
-                className="swiper-slide lab-plate"
-                data-preview-host
-                data-inactive={index === active ? undefined : ""}
-                key={project.title}
-              >
-                <div className="lab-plate__sheet">
-                  <p className="lab-plate__head">
-                    <span>
-                      Plate {pad(firstNumber + index)} — {project.title}
-                    </span>
-                    <span>{hostOf(project.live)}</span>
-                  </p>
-                  <div className="lab-plate__preview">{project.preview && <LivePreview kind={project.preview} />}</div>
-                  <p className="lab-plate__foot">
-                    <span className="lab-plate__hint">{project.previewHint}</span>
-                    <span className="lab-plate__swipe">Swipe for the next plate</span>
-                    <span>
-                      {pad(firstNumber + index)} / {pad(total)}
-                    </span>
-                  </p>
+            {plates.map((project, slide) => {
+              const index = slide % projects.length;
+              return (
+                <div
+                  className="swiper-slide lab-plate"
+                  data-preview-host
+                  data-inactive={slide === top ? undefined : ""}
+                  key={`${project.title}-${slide}`}
+                >
+                  <div className="lab-plate__sheet">
+                    <p className="lab-plate__head">
+                      <span>
+                        Plate {pad(firstNumber + index)} — {project.title}
+                      </span>
+                      <span>{hostOf(project.live)}</span>
+                    </p>
+                    <div className="lab-plate__preview">
+                      {project.preview && <LivePreview kind={project.preview} />}
+                    </div>
+                    <p className="lab-plate__foot">
+                      <span className="lab-plate__hint">{project.previewHint}</span>
+                      <span className="lab-plate__swipe">Swipe for the next plate</span>
+                      <span>
+                        {pad(firstNumber + index)} / {pad(total)}
+                      </span>
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
@@ -143,7 +159,10 @@ export function LabStack({ projects, firstNumber }: Props) {
           </button>
         </div>
 
-        <div className="lab__detail" key={active} aria-live="polite">
+        <p className="sr-only" aria-live="polite">
+          Plate {pad(firstNumber + active)} of {pad(total)}: {current.title}
+        </p>
+        <div className="lab__detail" key={active}>
           <p className="eyebrow">{current.eyebrow}</p>
           <h3>{current.title}</h3>
           <p className="lab__desc">{current.description}</p>
@@ -153,7 +172,12 @@ export function LabStack({ projects, firstNumber }: Props) {
             ))}
           </ul>
           {current.live && (
-            <a className="button button--primary lab__open" href={current.live} target="_blank" rel="noopener noreferrer">
+            <a
+              className="button button--primary lab__open"
+              href={current.live}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <span className="roll">
                 <span>{current.actionLabel ?? "Open"}</span>
               </span>
