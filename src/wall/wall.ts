@@ -408,10 +408,10 @@ export class Wall {
     return this.main && luminance(this.main.base) > 0.55 ? SOOT : BONE;
   }
 
-  /** Left alone for a while, the wall tells the time in Vienna. */
+  /** Left alone at the top of the page for a while, the wall tells the time in Vienna. */
   private tellTime() {
     const idle = performance.now() - this.pointer.lastInput;
-    if (this.old || idle < 24000 || document.querySelector("input:focus")) {
+    if (this.old || idle < 24000 || this.main?.el.dataset.scene !== "hero") {
       if (this.clockMinute) this.overlayUntil = this.time;
       this.clockMinute = "";
       return;

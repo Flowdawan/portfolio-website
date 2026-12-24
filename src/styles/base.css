@@ -496,6 +496,7 @@ p.hint {
   display: flex;
   align-items: center;
   gap: 0.6em;
+  text-wrap: pretty;
 }
 
 .hero__pixel i {

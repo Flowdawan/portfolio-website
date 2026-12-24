@@ -1,84 +1,79 @@
-# Florian — Software & AI Engineer
+# deflow.at
 
-Personal portfolio for [deflow.at](https://deflow.at). On the first visit of a session a deliberately terrible 2001 homepage appears. The cursor is a burning glass: wherever it rests the paper browns, smokes and finally catches — or click anywhere (or just wait) and the page **burns away in real time**, revealing the new site underneath. The headline letters glow white-hot as the flame front passes over them and cool down to their final colour.
+Florian's portfolio: [deflow.at](https://deflow.at).
 
-## Highlights
+It opens as a homepage from 2001, complete with marquee, visitor counter and a button that says CLICK HERE!!!. Click it, or just wait, and the page turns out to be printed on thousands of mechanical cubes. A shock wave throws them out of the wall, they tumble and land as the new site. The colour of the pixel you clicked decides the colour of the wall.
 
-- **Paper & charcoal** — warm paper, black ink and a single signal red on a visible four-column grid. No glows or gradients: hierarchy comes from scale, weight and hairline rules. The fire is the only thing that glows, and only while it burns.
+![The 2001 page bursting into cubes](public/og.jpg)
 
-- **Burn intro** — the 2001 page is real DOM, clipped by a noisy burn front computed on the CPU; a raw WebGL2 shader draws the charred rim, the glowing seam, flames, smoke, a heat pulse and sparks along the exact same front, while torn ash flakes with glowing rims tumble upwards. Before that, a focused point of light follows the cursor and leaves an accumulating scorch map; hold it still for a second and the paper ignites right there. Click to ignite, `Esc` to skip, replay via “Relive 2001” in the footer or by typing `2001`.
-- **Charcoal swarm** — the expertise section is pinned while 18,000 specks of charcoal re-form into one form per discipline: a firing neural network, `</>`, a build → test → ship → observe loop the dust flows around, and a shield with a lock. One stateless vertex shader blends per-particle positions with a staggered melt-and-swirl; the cursor parts the dust. Without WebGL2 or with reduced motion it is a plain card list with line drawings — decided before first paint, so nothing jumps.
-- **Ash** — GPU-animated ash (stateless vertex shader) leaves the fire red and cools to graphite as it rises through the hero; it reacts to the cursor and sleeps when off screen.
-- **Still hot** — the forged letters re-heat wherever the cursor goes, the contact headline arrives as cold ash and catches fire letter by letter, a heat wave runs through the footer wordmark, and fast cursor moves, clicks and taps throw off sparks.
-- **Live project previews** — each experiment card runs a tiny, interactive canvas sketch (perceptron learning, marble run, ink flow, rule 30 automaton). Code-split, loaded when near the viewport, paused off screen.
-- **Scroll storytelling** — Lenis smooth scrolling, words that are inked in while reading, section rules that draw themselves, a burning-fuse timeline and a velocity-reactive marquee.
-- **Details** — magnetic buttons, an ink cursor with contextual labels, a scroll progress rule, live Vienna time, copy-to-clipboard email, a 404 that “burned down in 2001”.
+## What the wall can do
 
-## Performance & accessibility
+The whole page is one wall of cubes. Titles, text panels and buttons are slabs of it, and every section runs its own small program on the free part:
 
-- No three.js, no animation framework: raw WebGL2 + a few kilobytes of plain TypeScript. Sections are server components; interactive parts are small client islands.
-- Every animation loop pauses when its element leaves the viewport or the tab is hidden; mobile devices get fewer particles and a lower resolution.
-- `prefers-reduced-motion` skips the intro, disables smooth scrolling and freezes the sketches on a static frame.
-- Content never depends on JavaScript: hidden states only apply after hydration, and an inline boot script removes the intro again if the app bundle fails to start.
-- Self-hosted, OFL-licensed WOFF2 fonts ([Host Grotesk](https://github.com/Element-Type/HostGrotesk), [Geist Mono](https://github.com/vercel/geist-font)) — licences in [`app/fonts`](app/fonts).
+| Section | What happens |
+| --- | --- |
+| Hero | FLORIAN in relief. Type anything and your letters take its place. Hold the wall to wind it up, let go to release it. Leave it alone and it tells the time in Vienna. |
+| Sherl | A real round of the estimation quiz: guess how many cubes the wall has, then watch it count itself. |
+| Perceptron Playground | One artificial neuron learns live. Every point you add contradicts what it believes. |
+| Marble Machine | Marbles run over a track of raised cubes and play it. |
+| Fluid Ink | A fluid simulation with one cell per cube. |
+| From Switch to Thought | Eight switches make one byte, one byte makes one letter. |
+| Tools | 35 keys you can play like a piano. |
+| About | A phone turns into a browser, the browser into a network. |
+| Contact | The time in Vienna, and fireworks. |
 
-## Stack
+There are more things to find. Typing `2001` is one of them.
 
-Next.js (App Router, static export) · React · TypeScript · Lenis · WebGL2 · Canvas 2D · Lucide icons
+## How it works
+
+- **No framework and no 3D library in the browser.** [Astro](https://astro.build) renders the page to static HTML, everything that moves is plain TypeScript and WebGL2.
+- **One draw call for all cubes.** The state of the wall lives in typed arrays (`src/wall/grid.ts`), moves with springs on the CPU and is uploaded as five small textures. The vertex shader builds the cubes, the fragment shader walks through the height map for the shadows.
+- **The page stays a page.** Text, links and buttons are ordinary HTML. Elements with `data-block` tell the wall where to form a slab, and the label then rides on it (`src/wall/blocks.ts`).
+- **The 2001 page is drawn on a canvas** and printed onto the front of the cubes, so the very pixels you clicked are the ones that fly away.
+- **All sounds are synthesised** and stay off until you switch them on.
+
+## When less is better
+
+- With reduced motion, without WebGL2 or with a graphics driver that cannot draw the wall, the same page appears as flat blocks of colour. There is also a switch for it in the navigation.
+- Slow devices get a lower resolution and shorter shadows until the frame rate is steady (`src/wall/quality.ts`). In a background tab nothing runs.
+- Everything works with the keyboard, and all pairs of text and background colour meet WCAG AA.
 
 ## Development
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm run dev      # http://localhost:4321
+npm run lint
+npm run check    # types, including the .astro files
+npm run build    # writes dist/
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The intro plays once per browser session — append `?intro` to the URL to force it. On machines without a GPU (VMs, headless browsers) the shaders fall back to lighter versions; append `?forcegl` to render the full WebGL effects anyway.
+2001 plays once per browser session. Add `?intro` to see it again, and `?force` to try the wall on a graphics driver it does not trust.
 
-## Production
+| Path | What is in it |
+| --- | --- |
+| `src/content/` | All copy, links and colours |
+| `src/pages/`, `src/components/`, `src/layouts/` | The markup |
+| `src/wall/` | The wall: simulation, renderer, camera, sound |
+| `src/wall/scenes/` | One file per section |
+| `src/ui/` | Intro, controls and surprises |
 
-```bash
-npm run build
-```
+A scene implements `Scene` from `src/wall/scene.ts`: it gets the free area of its section and writes a colour and a height for every cube, once per frame. `src/wall/scenes/hero.ts` is a good one to start with.
 
-The production build is exported to `out/` — the canonical `deflow.at` metadata, sitemap, Open Graph image, icons, HTTPS redirect, compression and cache headers (`public/.htaccess`) included.
+## Deployment
 
-### Automatic deployment
+Pull requests into `main` or `prod` are linted, type-checked and built. A push to `prod` also uploads `dist/` to Hetzner with [`scripts/deploy-hetzner.sh`](scripts/deploy-hetzner.sh) and then checks the live site. New assets go up first, then the pages, and only then old assets are removed. Other projects live on the same server, so nothing outside `_app/` is deleted, except for the files the previous version of this site has left behind.
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) lints, type-checks and builds every pull request into `main` or `prod`. A push to `prod` (or **Run workflow** on `prod` in the Actions tab) additionally uploads `out/` to Hetzner with [`scripts/deploy-hetzner.sh`](scripts/deploy-hetzner.sh) and then runs the live checks. The upload sends new hashed assets first, then the pages, and only afterwards removes stale files from older builds inside `_next/` — nothing else on the server is ever deleted.
-
-It needs three repository secrets (Settings → Secrets and variables → Actions):
+The workflow needs three repository secrets:
 
 | Secret | Value |
 | --- | --- |
-| `HETZNER_HOST` | FTP server from konsoleH, e.g. `wwwNNN.your-server.de` (not `deflow.at`, which is proxied by Cloudflare) |
+| `HETZNER_HOST` | FTP server from konsoleH, for example `wwwNNN.your-server.de`. Not `deflow.at`, which goes through Cloudflare. |
 | `HETZNER_USER` | FTP user name |
 | `HETZNER_PASSWORD` | FTP password |
 
-Optional (as repository variables or secrets): `HETZNER_PROTOCOL` (`ftps` by default, or `sftp`) and `HETZNER_PATH` (`public_html` by default).
+`HETZNER_PROTOCOL` (`ftps` or `sftp`, default `ftps`) and `HETZNER_PATH` (default `public_html`) are optional. `npm run check:live` runs the checks of the live site by hand.
 
-### Manual deployment
+## Fonts
 
-Upload the contents of `out/` (including the hidden `.htaccess`) to Hetzner's `public_html` directory, or run the deploy script locally:
-
-```bash
-DEPLOY_HOST=wwwNNN.your-server.de DEPLOY_USER=… LFTP_PASSWORD=… scripts/deploy-hetzner.sh
-```
-
-Preview the export with `out/` as the web root. Do not open `out/index.html` below the repository root because the generated `/_next/` asset URLs are intentionally root-relative.
-
-```bash
-python3 -m http.server 5500 --directory out
-```
-
-Then open [http://127.0.0.1:5500/](http://127.0.0.1:5500/).
-
-After uploading, verify the canonical redirects and critical public assets:
-
-```bash
-npm run check:live
-```
-
-## Content
-
-Portfolio copy, projects, links and skill groups live in [`data/portfolio.ts`](data/portfolio.ts). Each lab project can pick a live preview sketch (`perceptron`, `marble`, `ink`, `bits`) — the sketches live in [`components/previews`](components/previews).
+[Gasoek One](https://github.com/JAMO-TYPEFACE/Gasoek), [Anybody](https://github.com/Etcetera-Type-Co/Anybody) and [Comic Relief](https://github.com/loudifier/Comic-Relief) are self-hosted under the SIL Open Font License, see `src/fonts/`.

@@ -13,10 +13,10 @@ const { hero } = themes;
 const LOOKS: Record<string, Look> = {
   red: { name: "red", base: hero.base, back: hero.back, letters: hero.a, side: hero.b, well: hero.well, wellInk: hero.wellInk, key: hero.key, keySide: hero.keySide },
   yellow: { name: "yellow", base: "#FFC800", back: "#7A4A00", letters: "#2D2AE8", side: "#100E5C", well: "#100E5C", wellInk: "#FFF4E2", key: "#FF8FC7", keySide: "#8E1F57" },
-  green: { name: "green", base: "#14A05A", back: "#04331F", letters: "#FFE14D", side: "#7A4A00", well: "#043021", wellInk: "#FFF4E2", key: "#FF8FC7", keySide: "#8E1F57" },
-  cyan: { name: "sky blue", base: "#6FD3FF", back: "#1C4F86", letters: "#FF4A1C", side: "#7A1503", well: "#0E2F63", wellInk: "#FFF4E2", key: "#FFE14D", keySide: "#8F6A00" },
+  green: { name: "green", base: "#0E8A4A", back: "#04331F", letters: "#FFE14D", side: "#7A4A00", well: "#043021", wellInk: "#FFF4E2", key: "#FF8FC7", keySide: "#8E1F57" },
+  cyan: { name: "sky blue", base: "#98E3FF", back: "#1C4F86", letters: "#E62E08", side: "#7A1503", well: "#0E2F63", wellInk: "#FFF4E2", key: "#FFE14D", keySide: "#8F6A00" },
   blue: { name: "blue", base: "#2D2AE8", back: "#0B0A4A", letters: "#FFD400", side: "#8F4A00", well: "#12106B", wellInk: "#FFF4E2", key: "#FF8FC7", keySide: "#8E1F57" },
-  pink: { name: "pink", base: "#FF8FC7", back: "#8E1F57", letters: "#E3122B", side: "#6B0014", well: "#6B0A2E", wellInk: "#FFE3F0", key: "#FFE14D", keySide: "#8F4A00" },
+  pink: { name: "pink", base: "#FFA9D6", back: "#8E1F57", letters: "#D6001C", side: "#6B0014", well: "#6B0A2E", wellInk: "#FFE3F0", key: "#FFE14D", keySide: "#8F4A00" },
   white: { name: "white", base: "#F6EFE3", back: "#A79C88", letters: "#17111D", side: "#FF4A1C", well: "#17111D", wellInk: "#FFF4E2", key: "#FF4A1C", keySide: "#7A1503" },
   black: { name: "black", base: "#2A2036", back: "#07040B", letters: "#7CF2B8", side: "#157A4C", well: "#0F0A16", wellInk: "#FFF4E2", key: "#FF8FC7", keySide: "#8E1F57" },
 };
