@@ -6,8 +6,15 @@ import { isUnfit } from "./wall/gl";
 import { OldPage } from "./wall/old-page";
 import { Renderer } from "./wall/renderer";
 import type { Scene } from "./wall/scene";
+import { About } from "./wall/scenes/about";
+import { Bits } from "./wall/scenes/bits";
+import { Contact } from "./wall/scenes/contact";
 import { Hero, lookFor } from "./wall/scenes/hero";
-import { Plain } from "./wall/scenes/plain";
+import { Ink } from "./wall/scenes/ink";
+import { Marble } from "./wall/scenes/marble";
+import { Neuron } from "./wall/scenes/neuron";
+import { Sherl } from "./wall/scenes/sherl";
+import { Tools } from "./wall/scenes/tools";
 import { Sound } from "./wall/sound";
 import { Wall } from "./wall/wall";
 
@@ -25,14 +32,14 @@ const sound = new Sound();
 const hero = new Hero();
 const scenes: Record<string, Scene> = {
   hero,
-  sherl: new Plain("sherl"),
-  neuron: new Plain("neuron"),
-  marble: new Plain("marble"),
-  ink: new Plain("ink"),
-  bits: new Plain("bits"),
-  tools: new Plain("tools"),
-  about: new Plain("about"),
-  contact: new Plain("contact"),
+  sherl: new Sherl(),
+  neuron: new Neuron(),
+  marble: new Marble(),
+  ink: new Ink(),
+  bits: new Bits(),
+  tools: new Tools(),
+  about: new About(),
+  contact: new Contact(),
 };
 
 let wall: Wall | null = null;

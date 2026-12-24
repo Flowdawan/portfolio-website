@@ -242,6 +242,8 @@ export class Wall {
         pointer: this.pointer,
         balls: this.balls,
         sound: this.sound,
+        count: grid.viewCols * grid.viewRows,
+        turned: 0,
         root: section.el,
         shock: (x, y, power = 1) => this.shock(x, y, power),
       };
@@ -436,6 +438,7 @@ export class Wall {
       visible.add(section.el);
       frame.time = this.time;
       frame.dt = dt;
+      frame.turned = this.turned;
       frame.presence = clamp((Math.min(rect.bottom, height) - Math.max(rect.top, 0)) / height, 0, 1);
       frame.progress = clamp(-rect.top / Math.max(1, rect.height - innerHeight), 0, 1);
       if (section.areaEl) {

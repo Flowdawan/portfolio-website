@@ -1,6 +1,8 @@
 ---
+import Guess from "../components/Guess.astro";
 import Icon from "../components/Icon.astro";
 import Project from "../components/Project.astro";
+import Switches from "../components/Switches.astro";
 import { projects, site, story, toolGroups } from "../content/site";
 import { themeStyle } from "../content/themes";
 import Base from "../layouts/Base.astro";
@@ -36,6 +38,7 @@ let key = 0;
             <div data-ride>
               <p class="lead">I build Android and web apps, the AI inside them and the servers they run on.</p>
               <p class="hero__pixel" id="pixel" hidden><i></i><span></span></p>
+              <p class="hint"><span class="fine">Type your name. Or hold the wall and let go.</span><span class="coarse">Hold the wall, then let go.</span></p>
             </div>
           </div>
           <div class="hero__keys">
@@ -48,17 +51,8 @@ let key = 0;
 
     {projects.map((project) => (
       <Project project={project}>
-        {project.id === "sherl" && (
-          <form class="guess" id="guess">
-            <label for="guess-range">Try a round: how many cubes is this wall made of?</label>
-            <div class="guess__row">
-              <input id="guess-range" type="range" min="0" max="12000" step="50" value="2000" />
-              <output for="guess-range" id="guess-value">2,000</output>
-            </div>
-            <button type="submit">Lock it in</button>
-            <p class="guess__result" id="guess-result" role="status"></p>
-          </form>
-        )}
+        {project.id === "sherl" && <Guess />}
+        {project.id === "bits" && <Switches />}
       </Project>
     ))}
 

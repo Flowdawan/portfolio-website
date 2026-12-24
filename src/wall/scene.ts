@@ -47,6 +47,9 @@ export type Frame = {
   pointer: Pointer;
   balls: Balls;
   sound: Sound;
+  /** Cubes on screen, and how many turns they have made since the visit began. */
+  count: number;
+  turned: number;
   /** The section element, for scenes with their own controls. */
   root: HTMLElement;
   shock(x: number, y: number, power?: number): void;

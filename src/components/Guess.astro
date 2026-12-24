@@ -1,0 +1,64 @@
+---
+// One round of Sherl against the wall. The scene in wall/scenes/sherl.ts plays it.
+---
+<form class="guess" id="guess">
+  <label for="guess-range">Try a round: how many cubes is this wall made of?</label>
+  <div class="guess__row">
+    <input id="guess-range" type="range" min="0" max="12000" step="50" value="2000" />
+    <output for="guess-range" id="guess-value">2,000</output>
+  </div>
+  <button type="submit">Lock it in</button>
+  <p class="guess__result" id="guess-result" role="status"></p>
+</form>
+
+<style>
+  .guess {
+    display: grid;
+    gap: calc(var(--cell) * 0.8);
+    margin-top: 1.1em;
+  }
+
+  .guess label {
+    font-stretch: 112%;
+    font-weight: 760;
+  }
+
+  .guess__row {
+    display: flex;
+    align-items: center;
+    gap: var(--cell);
+  }
+
+  .guess input {
+    min-width: 0;
+    height: 40px;
+    flex: 1;
+    accent-color: var(--plate);
+    cursor: grab;
+  }
+
+  .guess output {
+    min-width: 3.4em;
+    font-family: "Gasoek One", sans-serif;
+    font-size: 1.7rem;
+    text-align: right;
+  }
+
+  .guess button {
+    min-height: 44px;
+    justify-self: start;
+    padding: 0 1.2em;
+    background: var(--plate);
+    color: var(--plate-ink);
+    font-stretch: 112%;
+    font-weight: 780;
+  }
+
+  .guess button:hover {
+    background: var(--well-ink);
+  }
+
+  .guess__result:empty {
+    display: none;
+  }
+</style>

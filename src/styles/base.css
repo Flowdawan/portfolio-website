@@ -285,6 +285,21 @@ html:not(.wall) [data-block="key"]:active {
   font-weight: 760;
 }
 
+/* Wording for people with a keyboard and a mouse, or with fingers. */
+.coarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .coarse {
+    display: inline;
+  }
+
+  .fine {
+    display: none;
+  }
+}
+
 /* --- navigation ------------------------------------------------------------- */
 
 .bar {
@@ -502,58 +517,6 @@ html:not(.wall) .hero__flat {
   text-shadow: 0.03em 0.03em 0 var(--plate-side);
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-/* --- Sherl's round ---------------------------------------------------------- */
-
-.guess {
-  display: grid;
-  gap: calc(var(--cell) * 0.8);
-  margin-top: 1.1em;
-}
-
-.guess label {
-  font-stretch: 112%;
-  font-weight: 760;
-}
-
-.guess__row {
-  display: flex;
-  align-items: center;
-  gap: var(--cell);
-}
-
-.guess input {
-  min-width: 0;
-  height: 40px;
-  flex: 1;
-  accent-color: var(--plate);
-  cursor: grab;
-}
-
-.guess output {
-  min-width: 3.4em;
-  font-family: "Gasoek One", sans-serif;
-  font-size: 1.7rem;
-  text-align: right;
-}
-
-.guess button {
-  min-height: 44px;
-  justify-self: start;
-  padding: 0 1.2em;
-  background: var(--plate);
-  color: var(--plate-ink);
-  font-stretch: 112%;
-  font-weight: 780;
-}
-
-.guess button:hover {
-  background: var(--well-ink);
-}
-
-.guess__result:empty {
-  display: none;
 }
 
 /* --- tools: a playable keyboard ------------------------------------------------ */
