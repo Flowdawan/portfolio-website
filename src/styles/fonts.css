@@ -1,0 +1,18 @@
+@font-face {
+  font-family: "Gasoek One";
+  src: url("../fonts/gasoek.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anybody";
+  src: url("../fonts/anybody.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Comic Relief";
+  src: url("../fonts/comic.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}

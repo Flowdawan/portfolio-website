@@ -1,0 +1,64 @@
+---
+import "../styles/fonts.css";
+import "../styles/base.css";
+import gasoek from "../fonts/gasoek.woff2?url";
+import comic from "../fonts/comic.woff2?url";
+import { site } from "../content/site";
+import { themes } from "../content/themes";
+type Props = { title?: string; noindex?: boolean };
+const { title = site.title, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+
+// Runs before the first paint: decides whether this visit starts in 2001. If the
+// main script never arrives, the page simply shows itself after a few seconds.
+const boot = `(function (d, q) {
+  d.classList.add("js");
+  try {
+    var calm = matchMedia("(prefers-reduced-motion: reduce)").matches || localStorage.getItem("deflow:still") === "1";
+    if (calm) return d.classList.add("calm");
+    if (d.dataset.page !== "home" || (!/[?&]intro/.test(q) && (sessionStorage.getItem("deflow:seen") || location.hash))) return;
+    d.classList.add("intro");
+    setTimeout(function () { if (!window.__wall) d.classList.remove("intro"); }, 7000);
+  } catch (e) {}
+})(document.documentElement, location.search);`;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Florian",
+  url: site.url,
+  email: `mailto:${site.email}`,
+  jobTitle: "Software and AI Engineer",
+  address: { "@type": "PostalAddress", addressCountry: "AT" },
+  sameAs: [site.github],
+};
+---
+<!doctype html>
+<html lang="en" data-page={noindex ? "other" : "home"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={site.description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={themes.hero.base} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="deflow.at" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site.url}/og.jpg`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A homepage from 2001 bursting into thousands of cubes" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline set:html={boot} />
+    <link rel="preload" href={gasoek} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={comic} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body><slot /></body>
+</html>
