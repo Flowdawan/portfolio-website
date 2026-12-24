@@ -62,7 +62,7 @@ A scene implements `Scene` from `src/wall/scene.ts`: it gets the free area of it
 
 ## Deployment
 
-Pull requests into `main` or `prod` are linted, type-checked and built. A push to `prod` also uploads `dist/` to Hetzner with [`scripts/deploy-hetzner.sh`](scripts/deploy-hetzner.sh) and then checks the live site. New assets go up first, then the pages, and only then old assets are removed. Other projects live on the same server, so nothing outside `_app/` is deleted, except for the files the previous version of this site has left behind.
+Pull requests into `main` or `prod` are linted, type-checked and built. A push to `prod` also uploads `dist/` to Hetzner with [`scripts/deploy-hetzner.sh`](scripts/deploy-hetzner.sh) and then checks the live site. New assets go up first, then the pages, and each step is read back and compared. Only then old assets are removed. Other projects live on the same server, so nothing outside `_app/` is deleted, except for the files the previous version of this site has left behind.
 
 The workflow needs three repository secrets:
 

@@ -5,11 +5,17 @@
 #
 # Optional: DEPLOY_PROTOCOL (ftps | sftp, default ftps), DEPLOY_PATH (default public_html).
 #
-# The order keeps the live site consistent while it updates: new hashed assets
-# go up first, then the pages that reference them, and only at the end are the
-# stale assets of older builds removed. Files placed on the server by hand stay
-# untouched: nothing is deleted outside _app/, except the generated files that
-# the previous Next.js version of this site left behind.
+# Other projects live in the same public_html/, so this happens in three steps:
+#
+#   1. Upload the new hashed assets, read them back and compare.
+#   2. Do the same with the pages that refer to them.
+#   3. Remove what older builds left behind, file by file and by full path.
+#
+# If a single byte is wrong after a step, the script stops there.
+#
+# Never use "mirror --delete" or "rm -r" in here. If the server refuses a change of
+# directory just once, lftp carries on in the login directory and deletes everything
+# it finds there, including public_html/ with all other projects.
 set -euo pipefail
 
 : "${DEPLOY_HOST:?DEPLOY_HOST is required}"
@@ -48,25 +54,62 @@ esac
 connection="set net:max-retries 3
 set net:reconnect-interval-base 5
 set net:timeout 30
+# Files arrive under a temporary name and are renamed when complete. Otherwise lftp
+# deletes the live file first, and a lost connection leaves the site without it.
+set xfer:use-temp-file yes
 $settings
 open --env-password -u \"$DEPLOY_USER\" \"$url\""
 
-lftp <<EOF
-set cmd:fail-exit yes
-$connection
-mirror --reverse --parallel=$parallel --verbose=1 "$source/_app" "$remote/_app"
-mirror --reverse --parallel=$parallel --verbose=1 --exclude-glob _app/ "$source" "$remote"
-mirror --reverse --parallel=$parallel --verbose=1 --delete --ignore-time "$source/_app" "$remote/_app"
-bye
-EOF
+run() { printf '%s\n' "$connection" "$@" bye | lftp; }
 
-# Tidying up must never fail a deployment that has already succeeded.
-lftp <<EOF || true
-$connection
-cd "$remote"
-rm -r -f _next _not-found 404
-rm -f index.txt __next.__PAGE__.txt __next._full.txt __next._head.txt __next._index.txt __next._tree.txt
-bye
-EOF
+copy="$(mktemp -d)"
+trap 'rm -rf "$copy"' EXIT
+mkdir "$copy/_app"
+
+compare() {
+  local file downloads=()
+  for file in "$@"; do
+    downloads+=("get \"$remote/$file\" -o \"$copy/$file\"")
+  done
+  run "${downloads[@]}" || true
+  for file in "$@"; do
+    if ! cmp "$source/$file" "$copy/$file"; then
+      echo "The server does not hold the new $file. Stopping here, no old files were removed." >&2
+      exit 1
+    fi
+  done
+}
+
+mapfile -t assets < <(cd "$source" && find _app -type f)
+mapfile -t pages < <(cd "$source" && find . -type f -not -path "./_app/*" -printf '%P\n')
+
+# 1. Assets
+run "set cmd:fail-exit yes" \
+  "mirror --reverse --parallel=$parallel --verbose=1 \"$source/_app\" \"$remote/_app\""
+compare "${assets[@]}"
+
+# 2. Pages
+run "set cmd:fail-exit yes" \
+  "mirror --reverse --parallel=$parallel --verbose=1 --exclude-glob _app/ \"$source\" \"$remote\""
+compare "${pages[@]}"
+
+# 3. Tidy up: assets of older builds and the folders of the former Next.js version.
+# Listed from the bottom up, so that every folder is empty when its turn comes.
+stale=()
+while read -r path; do
+  file="${path#"$remote"/}"
+  if [[ ! "$file" =~ ^(_app|_next|_not-found|404)/[A-Za-z0-9._/-]*$ || -e "$source/$file" ]]; then
+    continue
+  elif [[ "$path" == */ ]]; then
+    stale+=("rmdir \"${path%/}\"")
+  else
+    stale+=("rm -f \"$path\"")
+  fi
+done < <(for folder in _app _next _not-found 404; do run "find \"$remote/$folder\"" 2>/dev/null || true; done | tac)
+for file in index.txt __next.__PAGE__.txt __next._{full,head,index,tree}.txt; do
+  stale+=("rm -f \"$remote/$file\"")
+done
+# Leftovers are harmless, so they never fail a deployment that has already succeeded.
+run "${stale[@]}" || true
 
 echo "Deployed $source/ to $protocol://$DEPLOY_HOST/$remote"
