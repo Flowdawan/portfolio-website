@@ -308,6 +308,11 @@ p.hint {
 }
 
 @media (pointer: coarse) {
+  /* Stirring the ink sideways must not count as the swipe that goes back a page. */
+  html {
+    overscroll-behavior-x: none;
+  }
+
   .coarse {
     display: inline;
   }

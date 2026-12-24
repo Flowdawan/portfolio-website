@@ -21,6 +21,8 @@ export type Project = {
   text: string;
   /** What you can do with this part of the wall. */
   hint: string;
+  /** The same for people without a mouse, if it has to say something else. */
+  touch?: string;
   url: string;
   action: string;
   /** Set when the project itself speaks another language than this page. */
@@ -42,6 +44,7 @@ export const projects: Project[] = [
     title: ["Perceptron", "Playground"],
     text: "A single artificial neuron you can teach by hand. Set down points of two classes, turn its weights yourself, or let it learn where the line belongs.",
     hint: "Click the wall to add a point and watch the neuron change its mind.",
+    touch: "Tap the wall to add a point and watch the neuron change its mind.",
     url: "https://neuron.deflow.at",
     action: "Teach the neuron",
     language: "in German",
@@ -51,6 +54,7 @@ export const projects: Project[] = [
     title: ["Marble", "Machine"],
     text: "Put pegs, ramps, bumpers and funnels on a grid, drop a marble, and the track becomes an instrument. Written in plain Canvas and Web Audio, without a library.",
     hint: "Click to drop a marble. This one is better with sound.",
+    touch: "Tap to drop a marble. This one is better with sound.",
     url: "https://marble.deflow.at",
     action: "Build a track",
     language: "in German",
@@ -58,8 +62,9 @@ export const projects: Project[] = [
   {
     id: "ink",
     title: ["Fluid", "Ink"],
-    text: "Ink you stir with the cursor. The whole simulation runs in WebGL shaders on your graphics card.",
+    text: "Ink you can stir. The whole simulation runs in WebGL shaders on your graphics card.",
     hint: "Go on, stir it. Click for a fresh drop.",
+    touch: "Go on, stir it. Tap for a fresh drop.",
     url: "https://ink.deflow.at",
     action: "Stir the real one",
   },

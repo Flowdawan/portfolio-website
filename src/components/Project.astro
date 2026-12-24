@@ -4,7 +4,7 @@ import { themeStyle } from "../content/themes";
 import Icon from "./Icon.astro";
 type Props = { project: Project };
 const { project } = Astro.props;
-const { id, title, text, hint, url, action, language } = project;
+const { id, title, text, hint, touch, url, action, language } = project;
 ---
 <section class={`project project--${id}`} id={id} data-scene={id} style={themeStyle(id)} aria-labelledby={`${id}-title`}>
   <div class="stage" data-stage>
@@ -18,7 +18,7 @@ const { id, title, text, hint, url, action, language } = project;
       <div class="well" data-block="well">
         <div data-ride>
           <p>{text}</p>
-          {hint && <p class="hint">{hint}</p>}
+          {hint && <p class="hint"><span class={touch && "fine"}>{hint}</span>{touch && <span class="coarse">{touch}</span>}</p>}
           <slot />
         </div>
       </div>
