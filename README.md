@@ -15,12 +15,12 @@ The whole page is one wall of cubes. Titles, text panels and buttons are slabs o
 | Hero | FLORIAN in relief. Type anything and your letters take its place. Hold the wall to wind it up, let go to release it. Leave it alone and it tells the time in Vienna. |
 | Sherl | A real round of the estimation quiz: guess how many cubes the wall has, then watch it count itself. |
 | Perceptron Playground | One artificial neuron learns live. Every point you add contradicts what it believes. |
-| Marble Machine | Marbles run over a track of raised cubes and play it. |
-| Fluid Ink | A fluid simulation with one cell per cube. |
-| From Switch to Thought | Eight switches make one byte, one byte makes one letter. |
-| Tools | 35 keys you can play like a piano. |
-| About | A phone turns into a browser, the browser into a network. |
-| Contact | The time in Vienna, and fireworks. |
+| Marble Machine | Marbles run over a track of raised cubes and play it. Drop your own. Now and then one is golden, and the machine pays out. |
+| Fluid Ink | A fluid simulation with one cell per cube. Stir it, or click to drop more ink. |
+| From Switch to Thought | Eight switches make one byte, one byte makes one letter. With all eight on, the next step overflows. |
+| Tools | 35 keys you can play like a piano. Left alone, they play themselves. |
+| About | A phone turns into a web page, the page into a neural network. All three can be used. |
+| Contact | SERVUS, the time in Vienna down to the second, and fireworks where you click. |
 
 There are more things to find. Typing `2001` is one of them.
 
@@ -28,6 +28,7 @@ There are more things to find. Typing `2001` is one of them.
 
 - **No framework and no 3D library in the browser.** [Astro](https://astro.build) renders the page to static HTML, everything that moves is plain TypeScript and WebGL2.
 - **One draw call for all cubes.** The state of the wall lives in typed arrays (`src/wall/grid.ts`), moves with springs on the CPU and is uploaded as five small textures. The vertex shader builds the cubes, the fragment shader walks through the height map for the shadows.
+- **Motion blur instead of flicker.** When many cubes fly or turn at once, every frame keeps a part of the one before. Without it, some scenes flashed more often than WCAG 2.3.1 allows, which can hurt people with photosensitive epilepsy.
 - **The page stays a page.** Text, links and buttons are ordinary HTML. Elements with `data-block` tell the wall where to form a slab, and the label then rides on it (`src/wall/blocks.ts`).
 - **The 2001 page is drawn on a canvas** and printed onto the front of the cubes, so the very pixels you clicked are the ones that fly away.
 - **All sounds are synthesised** and stay off until you switch them on.
