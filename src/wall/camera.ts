@@ -2,6 +2,8 @@ import { clamp } from "./math";
 import type { Pose } from "./renderer";
 
 const FLIGHT = 2.1; // seconds
+/** Degrees a phone has to be tilted for the full effect. */
+const TILT = 28;
 
 /**
  * Looks at the wall head-on. Leans with the pointer, the scroll speed and, on
@@ -14,18 +16,29 @@ export class Camera {
   private shake = 0;
   private flight = 1;
   private time = 0;
-  private hand = { x: 0, y: 0, baseX: 0, baseY: 0, known: false };
+  private hand = { x: 0, y: 0, baseX: 0, baseY: 0, lastX: NaN, lastY: NaN };
 
   constructor() {
     addEventListener("deviceorientation", ({ gamma, beta }) => {
       if (gamma === null || beta === null) return;
       const { hand } = this;
-      if (!hand.known) Object.assign(hand, { baseX: gamma, baseY: beta, known: true });
+      // Both angles are those of the device. In landscape its screen is turned.
+      const turn = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
+      const x = gamma * Math.cos(turn) + beta * Math.sin(turn);
+      const y = beta * Math.cos(turn) - gamma * Math.sin(turn);
+      // The first reading has nothing to compare with, and past the upright the angles
+      // jump by half a turn. Neither of them is a tilt, so the wall stays where it is.
+      if (!(Math.hypot(x - hand.lastX, y - hand.lastY) < 40)) {
+        hand.baseX = x - hand.x * TILT;
+        hand.baseY = y - hand.y * TILT;
+      }
+      hand.lastX = x;
+      hand.lastY = y;
       // The resting position drifts along, so any way of holding the phone is fine.
-      hand.baseX += (gamma - hand.baseX) * 0.01;
-      hand.baseY += (beta - hand.baseY) * 0.01;
-      hand.x = clamp((gamma - hand.baseX) / 28, -1, 1);
-      hand.y = clamp((beta - hand.baseY) / 28, -1, 1);
+      hand.baseX += (x - hand.baseX) * 0.01;
+      hand.baseY += (y - hand.baseY) * 0.01;
+      hand.x = clamp((x - hand.baseX) / TILT, -1, 1);
+      hand.y = clamp((y - hand.baseY) / TILT, -1, 1);
     });
   }
 
