@@ -135,6 +135,49 @@ export function writeName(grid: Grid, mask: Uint8Array, lines: string[], top: nu
   return y - 2 - top;
 }
 
+/**
+ * Digits are blocks with slits cut into them, like the name above: at ten cubes a digit the
+ * display font only gives lumps. A cut is "x from, x to, y from, y to", counted in the stems
+ * (0..3) and bars (0..5) of the block.
+ */
+const CUTS = [
+  ["1214"],
+  ["0114", "2304"],
+  ["0212", "1334"],
+  ["0212", "0234"],
+  ["1202", "0235"],
+  ["1312", "0234"],
+  ["1312", "1234"],
+  ["0215"],
+  ["1212", "1234"],
+  ["1212", "0234"],
+];
+
+/** Width of the vertical strokes of a digit that is `w` cubes wide. */
+export const stemOf = (w: number) => Math.max(1, Math.floor(w * 0.4));
+
+/** A digit, 1 = cube, row by row. Legible from 3 x 5 cubes, good looking from 5 x 9. */
+export function digitMask(digit: number, w: number, h: number) {
+  const mask = new Uint8Array(w * h);
+  const stem = stemOf(w);
+  const middle = (w - stem) >> 1;
+  const xs = digit === 1 ? [0, middle, middle + stem, w] : [0, stem, w - stem, w];
+  const bar = Math.round(h * 0.23);
+  const slit = Math.max(1, Math.round(h * 0.14));
+  const ys = [0, bar, bar + slit, h - bar - slit, h - bar, h];
+  // Three cubes are too narrow for round corners: a 0 would end in a tip.
+  const round = Math.min(2, w >> 2);
+  for (let r = 0; r < h; r += 1) {
+    const rounded = (r < h / 2 ? "023689" : "035689").includes(String(digit));
+    for (let c = 0; c < w; c += 1) {
+      if (rounded && Math.min(c, w - 1 - c) + Math.min(r, h - 1 - r) < round) continue;
+      if (CUTS[digit].some((q) => c >= xs[+q[0]] && c < xs[+q[1]] && r >= ys[+q[2]] && r < ys[+q[3]])) continue;
+      mask[r * w + c] = 1;
+    }
+  }
+  return mask;
+}
+
 const scratch = typeof document === "undefined" ? null : document.createElement("canvas");
 
 /** Width of a text in the display font, measured in heights of its letters. */

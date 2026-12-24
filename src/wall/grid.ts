@@ -55,7 +55,7 @@ export class Grid {
   private readonly turnSide: Uint32Array;
   readonly random: Float32Array;
 
-  /** Cubes that started a turn during the last step; drives the sound and the counter. */
+  /** Turns started since the wall last looked, by springs, waves and scenes alike. */
   flips = 0;
   /** False once every spring has settled, so the renderer can skip identical frames. */
   moving = true;
@@ -155,7 +155,6 @@ export class Grid {
 
   step(dt: number) {
     const { n, motion, extra, height, level, heightV, burstV, turn, color, to, random } = this;
-    this.flips = 0;
     let energy = 0;
     const ease = 1 - Math.exp(-dt * 14);
     const easeSlow = 1 - Math.exp(-dt * 9);
