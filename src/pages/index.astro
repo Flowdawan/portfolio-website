@@ -10,7 +10,6 @@ const tools = toolGroups.reduce((sum, group) => sum + group.tools.length, 0);
 let key = 0;
 ---
 <Base>
-  <canvas id="wall" aria-hidden="true"></canvas>
   <div id="old" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
 
@@ -31,7 +30,7 @@ let key = 0;
   <main id="main">
     <section class="hero" id="home" data-scene="hero" style={themeStyle("hero")}>
       <div class="stage" data-stage>
-        <h1 class="hero__name"><span class="sr">Florian, software and AI engineer</span><span class="hero__flat" aria-hidden="true">Florian</span></h1>
+        <h1 class="hero__name"><span class="sr">Florian, software and AI engineer</span><span class="hero__flat" aria-hidden="true"><span>Flo</span><span>rian</span></span></h1>
         <div class="area hero__area" data-area></div>
         <div class="hero__foot">
           <div class="well hero__say" data-block="well">
@@ -57,7 +56,7 @@ let key = 0;
     ))}
 
     <section class="tools" id="tools" data-scene="tools" style={themeStyle("tools")} aria-labelledby="tools-title">
-      <div class="plate" data-block="plate"><h2 class="title title--small" id="tools-title" data-ride><span class="title__line">{tools} keys.</span><span class="title__line">Press some.</span></h2></div>
+      <div class="plate" data-block="plate"><h2 class="title title--small" id="tools-title" data-ride><span class="title__line">{tools} keys.</span><span class="title__line hint">Press some.</span></h2></div>
       <div class="banks">
         {toolGroups.map((group, g) => (
           <div class={`bank bank--${g}`}>
@@ -103,5 +102,4 @@ let key = 0;
       </footer>
     </section>
   </main>
-  <script src="../main.ts"></script>
 </Base>

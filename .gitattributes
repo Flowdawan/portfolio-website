@@ -5,3 +5,5 @@
 *.png binary
 *.jpg binary
 *.ico binary
+# Byte for byte, or it no longer matches the published sha256sum.txt.
+*.asc -text

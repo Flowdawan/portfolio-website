@@ -1,0 +1,16 @@
+---
+import Icon from "../components/Icon.astro";
+import { themeStyle } from "../content/themes";
+import Base from "../layouts/Base.astro";
+---
+<Base title="This page fell out" noindex>
+  <main id="main">
+    <section class="lost" data-scene="lost" style={themeStyle("about")}>
+      <span class="hero__flat" aria-hidden="true">404</span>
+      <div class="area lost__area" data-area></div>
+      <div class="plate" data-block="plate"><h1 class="title title--small" data-ride><span class="title__line">This page</span><span class="title__line">fell out</span></h1></div>
+      <div class="well" data-block="well"><p data-ride>There is a hole in the wall where it should be. The front page is still in one piece.</p></div>
+      <a class="key" data-block="key" href="/"><span data-ride><Icon name="back" />Back to the front page</span></a>
+    </section>
+  </main>
+</Base>

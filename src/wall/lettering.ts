@@ -137,6 +137,49 @@ export function writeName(grid: Grid, mask: Uint8Array, lines: string[], top: nu
 
 const scratch = typeof document === "undefined" ? null : document.createElement("canvas");
 
+/** Width of a text in the display font, measured in heights of its letters. */
+export function proportion(text: string) {
+  const ctx = scratch?.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return 1;
+  ctx.textAlign = "center";
+  ctx.font = `100px "Gasoek One"`;
+  const m = ctx.measureText(text);
+  return (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / Math.max(1, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+}
+
+/**
+ * The free rectangle, in screen cells, in which something of the given
+ * proportions (width / height) can be shown largest. Cells with `taken` > 0 are
+ * off limits, and one cell around them stays empty. Raised letters grow towards
+ * the viewer, so the edges of the screen are left alone as well.
+ */
+export function roomFor(grid: Grid, taken: ArrayLike<number>, aspect: number) {
+  const { cols, viewCols, viewRows } = grid;
+  const best = { x: 1, y: 1, w: 2, h: 2, size: 0 };
+  const side = viewCols < 50 ? 1 : 3;
+  /** Free cells above each column, this row included; the last entry closes the row. */
+  const free = new Int32Array(viewCols + 1);
+  /** Open rectangles: where they start and how high they are. */
+  const open: Array<[number, number]> = [];
+  for (let r = 1; r < viewRows; r += 1) {
+    for (let c = side; c <= viewCols - side; c += 1) {
+      free[c] = c === viewCols - side || taken[(r + MARGIN) * cols + c + MARGIN] > 0 ? 0 : free[c] + 1;
+      let start = c;
+      while (open.length && open[open.length - 1][1] >= free[c]) {
+        const [x, height] = open.pop() as [number, number];
+        const w = c - x - 2;
+        const h = height - 2;
+        const size = Math.min(w / aspect, h);
+        // Equally large in two places: take the airier one.
+        if (size > best.size + 0.01 || (size > best.size - 0.01 && w * h > best.w * best.h)) Object.assign(best, { x: x + 1, y: r - height + 2, w, h, size });
+        start = x;
+      }
+      if (free[c]) open.push([start, free[c]]);
+    }
+  }
+  return best;
+}
+
 /**
  * Rasterises any text in the display font into per-cell coverage (0..1).
  * The rectangle is given in screen cells; the text is scaled to fit it.

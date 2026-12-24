@@ -1,14 +1,15 @@
 import { Blocks } from "./blocks";
 import { Camera } from "./camera";
+import { cellFor } from "./cell";
 import { hex, layer, LAYER_OLD, luminance, type Packed } from "./color";
-import { Grid } from "./grid";
-import { rasterise } from "./lettering";
+import { Grid, MARGIN } from "./grid";
+import { proportion, rasterise, roomFor } from "./lettering";
 import { clamp, hash } from "./math";
 import type { OldPage } from "./old-page";
 import { PointerTracker } from "./pointer";
 import { Governor } from "./quality";
 import { MAX_BALLS, type Balls, type Renderer } from "./renderer";
-import type { Frame, Layers, Rect, Scene } from "./scene";
+import type { Frame, Layers, Scene } from "./scene";
 import type { Sound } from "./sound";
 
 type Section = {
@@ -20,6 +21,8 @@ type Section = {
   top: number;
   bottom: number;
   built: string;
+  /** Paint of the bare wall in this section. */
+  base: Packed;
 };
 
 type Wave = {
@@ -37,14 +40,10 @@ type Wave = {
 const OLD_SIDE = hex("#000033");
 const SOOT = hex("#17111D");
 const BONE = hex("#FFF4E2");
+/** Distance between two lines of big letters, relative to their height. */
+const LEADING = 1.12;
 /** Paint of a cube that comes loose from the 2001 page: a first glimpse of what is underneath. */
 const LEAKS = ["#FF4A1C", "#FFB3D9", "#FFE14D"].map(hex);
-
-/** Cube size: about 6,000 cubes on a laptop, fewer and still chunky on a phone. */
-function cellFor(width: number, height: number) {
-  const ideal = Math.sqrt((width * height) / (width < 700 ? 2100 : 5600));
-  return width / Math.round(width / clamp(ideal, 11, 26));
-}
 
 /**
  * The page's stage: composes scenes, page blocks, pointer and effects into the
@@ -79,9 +78,11 @@ export class Wall {
   private wake = new Float32Array(0);
   private waves: Wave[] = [];
 
+  /** Letters somebody typed or the wall says by itself, and the cells cleared for them. */
   private overlay = new Float32Array(0);
   private overlayColor: Packed = BONE;
   private overlayUntil = 0;
+  private cleared = { c0: 0, c1: 0, r0: 0, r1: 0 };
   private clockMinute = "";
 
   private hold = 0;
@@ -115,8 +116,10 @@ export class Wall {
         top: 0,
         bottom: 0,
         built: "",
+        base: 0,
       });
     }
+    this.readColors();
     this.resize();
     let pending = 0;
     addEventListener("resize", () => {
@@ -128,6 +131,14 @@ export class Wall {
     void document.fonts.ready.then(() => this.blocks.fit(this.grid.cell));
   }
 
+  /** Call after classes or custom properties changed. */
+  readColors() {
+    this.blocks.readColors();
+    for (const section of this.sections) {
+      section.base = hex(getComputedStyle(section.el).getPropertyValue("--base").trim() || "#17111D");
+    }
+  }
+
   /** Cubes that are on screen. */
   get count() {
     return this.grid.viewCols * this.grid.viewRows;
@@ -137,6 +148,8 @@ export class Wall {
 
   start() {
     this.stop();
+    this.resize();
+    document.documentElement.style.setProperty("--cell", `${this.grid.cell}px`);
     this.last = 0;
     let even = false;
     const loop = (now: number) => {
@@ -244,6 +257,7 @@ export class Wall {
         sound: this.sound,
         count: grid.viewCols * grid.viewRows,
         turned: 0,
+        speaking: false,
         root: section.el,
         shock: (x, y, power = 1) => this.shock(x, y, power),
       };
@@ -275,7 +289,7 @@ export class Wall {
   private tap(x: number, y: number) {
     const section = this.sections.find((s) => y >= s.top && y < s.bottom);
     if (section?.scene.tap) section.scene.tap(section.frame, x, y);
-    else this.shock(x, y, 0.8);
+    else this.shock(x, y, 1.35);
   }
 
   // --- the 2001 page ---------------------------------------------------------------
@@ -306,6 +320,14 @@ export class Wall {
     grid.heightV[i] += grid.cell * 34;
   }
 
+  /** Start out as flat as the page that was there before, and let the relief grow out of it. */
+  rise() {
+    const { grid, renderer } = this;
+    grid.level.fill(0);
+    for (let i = 0; i < grid.n; i += 1) grid.motion[i * 4] = 0;
+    this.shock(renderer.width * 0.2, renderer.height * 0.35, 1.1);
+  }
+
   /** Show the 2001 page without any animation (first visit). */
   showOld() {
     this.old = true;
@@ -331,6 +353,7 @@ export class Wall {
   restore(x: number, y: number) {
     if (this.old) return Promise.resolve();
     this.old = true;
+    this.overlayUntil = 0;
     this.printOld();
     this.camera.jolt(0.7);
     this.camera.fly();
@@ -360,24 +383,29 @@ export class Wall {
     }
   }
 
-  /** Big letters or digits rising from whatever is on the wall right now. */
-  say(text: string, seconds: number, color?: Packed, rect?: Rect) {
+  /** Big letters or digits in the largest gap between the page's blocks. */
+  say(text: string, seconds: number, color?: Packed) {
     const { grid, overlay } = this;
+    // The time may also stand in two lines, whichever comes out larger.
+    const options = (text.includes(":") ? [[text], text.split(":")] : [[text]]).map((lines) => {
+      const aspect = Math.max(...lines.map(proportion)) / (lines.length * LEADING);
+      const room = roomFor(grid, grid.fuse, aspect);
+      return { lines, aspect, room, line: room.size / (lines.length * LEADING) };
+    });
+    const { lines, aspect, room, line } = options.reduce((a, b) => (b.line > a.line ? b : a));
+    const w = room.size * aspect;
+    const x = room.x + (room.w - w) / 2;
+    const y = room.y + (room.h - room.size) / 2;
     overlay.fill(0);
-    const w = rect?.w ?? grid.viewCols * (text.length > 2 ? 0.86 : 0.5);
-    const h = rect?.h ?? grid.viewRows * 0.56;
-    rasterise(grid, text, rect?.x ?? (grid.viewCols - w) / 2, rect?.y ?? (grid.viewRows - h) / 2, w, h, overlay);
+    lines.forEach((part, k) => rasterise(grid, part, x, y + k * line * LEADING, w, line, overlay));
+    this.cleared = { c0: Math.floor(x) + MARGIN - 2, c1: Math.ceil(x + w) + MARGIN + 2, r0: Math.floor(y) + MARGIN - 2, r1: Math.ceil(y + room.size) + MARGIN + 2 };
     this.overlayColor = color ?? this.voice();
     this.overlayUntil = this.time + seconds;
   }
 
   /** Dark letters on a light wall, light letters on a dark one. */
   private voice() {
-    const colors = this.main?.frame.layers.color;
-    if (!colors) return BONE;
-    let sum = 0;
-    for (let k = 0; k < 64; k += 1) sum += luminance(colors[Math.floor(((k + 0.5) / 64) * colors.length)]);
-    return sum / 64 > 0.55 ? SOOT : BONE;
+    return this.main && luminance(this.main.base) > 0.55 ? SOOT : BONE;
   }
 
   /** Left alone for a while, the wall tells the time in Vienna. */
@@ -439,6 +467,7 @@ export class Wall {
       frame.time = this.time;
       frame.dt = dt;
       frame.turned = this.turned;
+      frame.speaking = this.time < this.overlayUntil;
       frame.presence = clamp((Math.min(rect.bottom, height) - Math.max(rect.top, 0)) / height, 0, 1);
       frame.progress = clamp(-rect.top / Math.max(1, rect.height - innerHeight), 0, 1);
       if (section.areaEl) {
@@ -458,7 +487,7 @@ export class Wall {
   }
 
   private compose(dt: number) {
-    const { grid, renderer, pointer, wake, released, owner, overlay, overlayColor } = this;
+    const { grid, renderer, pointer, wake, released, owner, overlay, overlayColor, cleared } = this;
     const { cols, rows, cell, random } = grid;
     const active = this.runScenes(dt);
     if (!active.length) return;
@@ -516,6 +545,10 @@ export class Wall {
           grid.color[i] = overlayColor;
           grid.edge[i] = SOOT;
           grid.height[i] = cell * 4.2;
+        } else if (speaking && r >= cleared.r0 && r < cleared.r1 && c >= cleared.c0 && c < cleared.c1) {
+          grid.color[i] = grid.edge[i] = active[s].base;
+          grid.height[i] = cell * (random[i] * 0.34 + w * 2.6);
+          grid.tiltX[i] = grid.tiltY[i] = grid.glow[i] = 0;
         } else {
           grid.color[i] = layers.color[i];
           grid.edge[i] = layers.edge[i];

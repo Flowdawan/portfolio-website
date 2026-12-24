@@ -50,6 +50,8 @@ export type Frame = {
   /** Cubes on screen, and how many turns they have made since the visit began. */
   count: number;
   turned: number;
+  /** Typed letters or the time are standing on the wall; other lettering makes way. */
+  speaking: boolean;
   /** The section element, for scenes with their own controls. */
   root: HTMLElement;
   shock(x: number, y: number, power?: number): void;

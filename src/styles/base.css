@@ -24,7 +24,6 @@ html {
   line-height: 1.42;
   /* Always there, so the wall keeps its width when 2001 comes and goes. */
   overflow-y: scroll;
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -94,6 +93,11 @@ button {
 
 .wall #wall {
   display: block;
+}
+
+/* Not from the start: links to a section should jump there, not travel. */
+.wall {
+  scroll-behavior: smooth;
 }
 
 #old {
@@ -199,17 +203,17 @@ html:not(.wall) [data-block] {
 }
 
 html:not(.wall) :is([data-block="plate"], [data-block="key"]) {
-  box-shadow: 0.35em 0.35em 0 var(--side);
+  box-shadow: 6px 6px 0 var(--side);
 }
 
 html:not(.wall) [data-block="key"]:hover {
-  box-shadow: 0.5em 0.5em 0 var(--side);
-  translate: -0.12em -0.12em;
+  box-shadow: 8px 8px 0 var(--side);
+  translate: -2px -2px;
 }
 
 html:not(.wall) [data-block="key"]:active {
   box-shadow: 0 0 0 var(--side);
-  translate: 0.3em 0.3em;
+  translate: 6px 6px;
 }
 
 [data-ride] {
@@ -280,7 +284,7 @@ html:not(.wall) [data-block="key"]:active {
   --key-ink: var(--well-ink);
 }
 
-.hint {
+p.hint {
   font-stretch: 112%;
   font-weight: 760;
 }
@@ -506,12 +510,17 @@ html:not(.wall) [data-block="key"]:active {
   display: none;
 }
 
+html:not(.wall) .hero__name {
+  margin-bottom: auto;
+  padding-top: calc(var(--cell) * 2);
+}
+
+/* FLORIAN is 4.78 em wide, so it spans the page just like the one in the wall. */
 html:not(.wall) .hero__flat {
   display: block;
-  margin-bottom: auto;
   color: var(--plate);
   font-family: "Gasoek One", "Arial Black", sans-serif;
-  font-size: 23.5vw;
+  font-size: calc((100vw - var(--cell) * 9.4) / 4.78);
   font-weight: 400;
   line-height: 0.9;
   text-shadow: 0.03em 0.03em 0 var(--plate-side);
@@ -680,17 +689,78 @@ html:not(.wall) .hero__flat {
 /* --- 404 ------------------------------------------------------------------------- */
 
 .lost {
-  display: grid;
-  min-height: 100vh;
-  align-content: center;
-  justify-items: start;
+  position: relative;
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  min-height: calc(var(--cell) * 36);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
   gap: var(--cell);
   padding: calc(var(--cell) * 4);
 }
 
+.lost .well {
+  width: calc(var(--cell) * 36);
+}
+
+.lost__area {
+  inset: 2% 3% 48%;
+}
+
+html:not(.wall) .lost .hero__flat {
+  margin-bottom: auto;
+  font-size: min(40vw, 50vh);
+}
+
+/* --- the flat page needs no free space for the wall's programs ------------------------ */
+
+html:not(.wall, .wait) {
+  & .hero,
+  & .project,
+  & .tools,
+  & .about__step,
+  & .contact {
+    height: auto;
+    min-height: 0;
+  }
+
+  & .project .stage {
+    position: static;
+    height: auto;
+    min-height: 0;
+    flex-flow: row wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(var(--cell) * 4);
+    padding-block: calc(var(--cell) * 7);
+  }
+
+  & .project__body {
+    align-self: auto;
+  }
+
+  & .about {
+    padding-block: calc(var(--cell) * 7);
+  }
+
+  & .about__step {
+    padding-bottom: 0;
+  }
+
+  & .about__step + .about__step {
+    margin-top: calc(var(--cell) * 5);
+  }
+
+  & .contact__area {
+    display: none;
+  }
+}
+
 /* --- arrivals: a label is printed once its slab has formed --------------------------- */
 
-.wall [data-block] > [data-ride] {
+:is(.wait, .wall) [data-block] > [data-ride] {
   clip-path: inset(-20% 100% -20% 0);
 }
 
@@ -699,8 +769,9 @@ html:not(.wall) .hero__flat {
   transition: clip-path 0.42s cubic-bezier(0.3, 0.6, 0.2, 1);
 }
 
-/* The hints and the guessing game are about the wall, so they need one. */
-html:not(.wall) :is(.hint, .guess) {
+/* The hints and the guessing game are about the wall, so they need one. All sounds come from it, too. */
+html:not(.wall, .wait) :is(.hint, .guess, #sound),
+html.calm #rebuild {
   display: none;
 }
 
@@ -820,6 +891,14 @@ html:not(.wall) :is(.hint, .guess) {
     width: auto;
   }
 
+  html:not(.wall) .hero .hero__flat {
+    font-size: calc((100vw - var(--cell) * 3.4) / 2.69);
+  }
+
+  html:not(.wall) .hero__flat span {
+    display: block;
+  }
+
   .lead {
     font-size: 1.36rem;
   }
@@ -886,6 +965,14 @@ html:not(.wall) :is(.hint, .guess) {
     padding: calc(var(--cell) * 4) var(--cell) calc(var(--cell) * 7);
   }
 
+  .lost {
+    padding: var(--cell);
+  }
+
+  .lost .well {
+    width: 100%;
+  }
+
   .key--mail {
     min-height: calc(var(--cell) * 6);
     padding: 0 var(--cell);
@@ -899,13 +986,8 @@ html:not(.wall) :is(.hint, .guess) {
     display: none;
   }
 
-  .wall [data-block] > [data-ride] {
+  :is(.wait, .wall) [data-block] > [data-ride] {
     clip-path: none;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}

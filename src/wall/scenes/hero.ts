@@ -61,13 +61,13 @@ export class Hero implements Scene {
     if (shift) this.mask = this.mask.slice(0, grid.n - shift * grid.cols).reduce((out, v, i) => ((out[i + shift * grid.cols] = v), out), new Uint8Array(grid.n));
   }
 
-  frame({ grid, layers, time }: Frame) {
+  frame({ grid, layers, time, speaking }: Frame) {
     const { cols, rows, cell, random } = grid;
     const { mask } = this;
     let i = 0;
     for (let r = 0; r < rows; r += 1) {
       for (let c = 0; c < cols; c += 1, i += 1) {
-        const letter = mask[i];
+        const letter = speaking ? 0 : mask[i];
         if (letter) {
           // Every letter is its own pile of blocks; a slow swell runs through them.
           const swell = Math.sin(time * 0.9 - letter * 0.85) * 0.5 + 0.5;
