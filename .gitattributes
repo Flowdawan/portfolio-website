@@ -1,0 +1,9 @@
+# LF everywhere: with core.autocrlf=true the deploy script would otherwise
+# be checked out with Windows line endings and fail on Linux.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.ico binary
+# Byte for byte, or it no longer matches the published sha256sum.txt.
+*.asc -text
