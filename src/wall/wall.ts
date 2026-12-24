@@ -4,7 +4,7 @@ import { cellFor } from "./cell";
 import { hex, layer, LAYER_OLD, luminance, type Packed } from "./color";
 import { Grid, MARGIN } from "./grid";
 import { proportion, rasterise, roomFor } from "./lettering";
-import { clamp, hash } from "./math";
+import { clamp, hash, smooth } from "./math";
 import type { OldPage } from "./old-page";
 import { PointerTracker } from "./pointer";
 import { Governor } from "./quality";
@@ -40,6 +40,8 @@ type Wave = {
 const OLD_SIDE = hex("#000033");
 const SOOT = hex("#17111D");
 const BONE = hex("#FFF4E2");
+/** Seconds for which a fast cube leaves its trail behind. */
+const TRAIL = 0.09;
 /** Distance between two lines of big letters, relative to their height. */
 const LEADING = 1.12;
 /** Paint of a cube that comes loose from the 2001 page: a first glimpse of what is underneath. */
@@ -84,6 +86,10 @@ export class Wall {
   private overlayUntil = 0;
   private cleared = { c0: 0, c1: 0, r0: 0, r1: 0 };
   private clockMinute = "";
+
+  /** Motion blur, 0 to 1, and the share of the last frame it keeps in this one. */
+  private rush = 0;
+  private trail = 0;
 
   private hold = 0;
   private charge = 0;
@@ -203,6 +209,7 @@ export class Wall {
     this.turned += grid.flips;
     this.sound.clack(grid.flips);
     grid.flips = 0;
+    this.smear(dt);
 
     const calm = this.old ? 0 : pointer.presence;
     const wanted = (!this.old && this.main?.scene.pose?.(this.main.frame)) || {};
@@ -214,8 +221,19 @@ export class Wall {
     );
   }
 
+  /**
+   * Many cubes flying or turning at once leave trails. It looks fast, and above all it takes the
+   * flicker out of them, which could hurt people with photosensitive epilepsy (WCAG 2.3.1).
+   */
+  private smear(dt: number) {
+    // Not while scrolling: the slabs would lag behind their text.
+    const goal = smooth(30, 200, this.grid.restless) * clamp(1.5 - Math.abs(this.scrollSpeed) / 400, 0, 1);
+    this.rush += (goal - this.rush) * (1 - Math.exp(-dt * (goal > this.rush ? 25 : 6)));
+    this.trail = this.rush < 0.03 ? 0 : Math.exp(-dt / (TRAIL * this.rush));
+  }
+
   draw() {
-    this.renderer.draw(this.camera.pose, this.back, this.balls);
+    this.renderer.draw(this.camera.pose, this.back, this.balls, this.trail);
     this.blocks.ride(this.grid, this.renderer, this.visible, this.camera.steady, Math.abs(this.scrollSpeed) > 40);
   }
 

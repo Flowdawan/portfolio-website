@@ -57,6 +57,8 @@ export class Grid {
 
   /** Turns started since the wall last looked, by springs, waves and scenes alike. */
   flips = 0;
+  /** Roughly how many cubes are flying or turning right now. */
+  restless = 0;
   /** False once every spring has settled, so the renderer can skip identical frames. */
   moving = true;
 
@@ -156,6 +158,7 @@ export class Grid {
   step(dt: number) {
     const { n, motion, extra, height, level, heightV, burstV, turn, color, to, random } = this;
     let energy = 0;
+    let restless = 0;
     const ease = 1 - Math.exp(-dt * 14);
     const easeSlow = 1 - Math.exp(-dt * 9);
     const half = dt * 0.5;
@@ -186,6 +189,7 @@ export class Grid {
         }
         motion[m + 2] = b;
         energy += 1;
+        restless += b < 0.3 ? b * 3.3 : 1;
       }
 
       // Turning to a new colour.
@@ -209,6 +213,7 @@ export class Grid {
           this.from[i] = to[i];
         }
         energy += 1;
+        restless += 1;
       } else if (this.side[i] !== this.edge[i]) {
         this.side[i] = this.edge[i];
       }
@@ -224,6 +229,7 @@ export class Grid {
       if (Math.abs(this.tiltX[i] - extra[m]) > 0.002 || Math.abs(g) > 0.004) energy += 1;
     }
     this.moving = energy > 0;
+    this.restless = restless;
   }
 
   /** All targets back to a plain, resting wall. */

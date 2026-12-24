@@ -212,6 +212,23 @@ void main() {
 }
 `;
 
+/** Lays the last frame over the new one, as a veil. */
+export const TRAIL_VERTEX = /* glsl */ `#version 300 es
+void main() {
+  gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
+}
+`;
+
+export const TRAIL_FRAGMENT = /* glsl */ `#version 300 es
+precision mediump float;
+uniform sampler2D uLast;
+uniform float uShare;
+out vec4 outColor;
+void main() {
+  outColor = vec4(texelFetch(uLast, ivec2(gl_FragCoord.xy), 0).rgb, uShare);
+}
+`;
+
 export const BALL_VERTEX = /* glsl */ `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;

@@ -2,7 +2,7 @@ import { createProgram, uniformMap } from "./gl";
 import type { Grid } from "./grid";
 import { MARGIN } from "./grid";
 import { multiply, orbit, perspective, type Mat4 } from "./math";
-import { BALL_FRAGMENT, BALL_VERTEX, WALL_FRAGMENT, WALL_VERTEX } from "./shaders";
+import { BALL_FRAGMENT, BALL_VERTEX, TRAIL_FRAGMENT, TRAIL_VERTEX, WALL_FRAGMENT, WALL_VERTEX } from "./shaders";
 
 export const MAX_BALLS = 16;
 const FOV = (28 * Math.PI) / 180;
@@ -68,13 +68,17 @@ function sphere(rings = 14, segments = 20) {
 export class Renderer {
   private wall!: WebGLProgram;
   private ball!: WebGLProgram;
+  private trail!: WebGLProgram;
   private wallU!: Record<string, WebGLUniformLocation | null>;
   private ballU!: Record<string, WebGLUniformLocation | null>;
+  private trailU!: Record<string, WebGLUniformLocation | null>;
   private wallVao!: WebGLVertexArrayObject;
   private ballVao!: WebGLVertexArrayObject;
   private ballVertices = 0;
   private textures: Record<"motion" | "extra" | "from" | "to" | "side", WebGLTexture>;
   private posters: Record<"old" | "poster", WebGLTexture>;
+  /** The last frame, for the motion blur, and whether it is any good. */
+  private readonly last: { texture: WebGLTexture; width: number; height: number; fresh: boolean };
   private grid: Grid | null = null;
   private readonly projection: Mat4 = new Float32Array(16);
   private readonly view: Mat4 = new Float32Array(16);
@@ -96,6 +100,7 @@ export class Renderer {
     const state = () => this.texture(gl.NEAREST);
     this.textures = { motion: state(), extra: state(), from: state(), to: state(), side: state() };
     this.posters = { old: this.texture(gl.LINEAR), poster: this.texture(gl.LINEAR) };
+    this.last = { texture: this.texture(gl.NEAREST), width: 0, height: 0, fresh: false };
     for (const texture of Object.values(this.posters)) {
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
@@ -104,14 +109,17 @@ export class Renderer {
 
   static async create(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     const renderer = new Renderer(canvas, gl);
-    const [wall, ball] = await Promise.all([
+    const [wall, ball, trail] = await Promise.all([
       createProgram(gl, WALL_VERTEX, WALL_FRAGMENT),
       createProgram(gl, BALL_VERTEX, BALL_FRAGMENT),
+      createProgram(gl, TRAIL_VERTEX, TRAIL_FRAGMENT),
     ]);
     renderer.wall = wall;
     renderer.ball = ball;
+    renderer.trail = trail;
     renderer.wallU = uniformMap(gl, wall);
     renderer.ballU = uniformMap(gl, ball);
+    renderer.trailU = uniformMap(gl, trail);
     renderer.wallVao = renderer.mesh(cube(), 6);
     const ballMesh = sphere();
     renderer.ballVertices = ballMesh.length / 3;
@@ -210,7 +218,8 @@ export class Renderer {
     return [(px * 0.5 + 0.5) * this.width, (0.5 - py * 0.5) * this.height];
   }
 
-  draw(pose: Pose, clear: [number, number, number], balls: Balls) {
+  /** `trail` is the share of the last frame that still shows in this one. */
+  draw(pose: Pose, clear: [number, number, number], balls: Balls, trail: number) {
     const { gl, grid } = this;
     if (!grid || gl.isContextLost()) return;
 
@@ -268,5 +277,34 @@ export class Renderer {
       gl.drawArraysInstanced(gl.TRIANGLES, 0, this.ballVertices, balls.count);
     }
     gl.bindVertexArray(null);
+    this.blur(trail);
+  }
+
+  /** Motion blur: every frame keeps a part of the one before. Does nothing and costs nothing at 0. */
+  private blur(trail: number) {
+    const { gl, last } = this;
+    const { width, height } = this.canvas;
+    if (trail <= 0) {
+      last.fresh = false;
+      return;
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, last.texture);
+    const same = last.width === width && last.height === height;
+    if (last.fresh && same) {
+      gl.useProgram(this.trail);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE); // some drivers take the triangle for a back face
+      gl.enable(gl.BLEND);
+      gl.uniform1f(this.trailU.uShare, trail);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.CULL_FACE);
+      gl.enable(gl.DEPTH_TEST);
+    }
+    if (same) gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height);
+    else gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, width, height, 0);
+    Object.assign(last, { width, height, fresh: true });
   }
 }
