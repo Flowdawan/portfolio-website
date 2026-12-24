@@ -1,0 +1,1114 @@
+/* --cell is the edge length of one cube. The wall sets it to the exact value;
+   sizes and gaps are multiples of it, so the page sits on the same grid. */
+:root {
+  --cell: clamp(12px, 1.12vw, 22px);
+  --soot: #17111d;
+  --bone: #fff4e2;
+  --snap: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: #ff4a1c;
+  color: var(--soot);
+  font-family: "Anybody", "Arial Nova", Verdana, sans-serif;
+  font-size: clamp(16px, 0.55vw + 11px, 21px);
+  font-stretch: 102%;
+  font-weight: 540;
+  line-height: 1.42;
+  /* Always there, so the wall keeps its width when 2001 comes and goes. */
+  overflow-y: scroll;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overflow-x: clip;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+  font-stretch: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 4px solid var(--soot);
+  outline-offset: 3px;
+  /* One of the two rings shows on any colour, also on keys with a side. */
+  box-shadow: 0 0 0 3px var(--bone) !important;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+/* --- the wall ------------------------------------------------------------- */
+
+#wall {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  display: none;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+}
+
+.wall #wall {
+  display: block;
+}
+
+/* Not from the start: links to a section should jump there, not travel. */
+.wall {
+  scroll-behavior: smooth;
+}
+
+#old {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  display: none;
+  overflow: hidden;
+  width: 100%;
+  /* The same size as the wall, so nothing jumps when it takes over. */
+  height: 100vh;
+  height: 100lvh;
+  background: #000066;
+}
+
+.intro #old {
+  display: block;
+}
+
+.intro.wall #old {
+  display: none;
+}
+
+/* Browsers without WebGL: the tiles of the old page drop off the new one. */
+#old.falling {
+  display: block;
+  background: none;
+  pointer-events: none;
+}
+
+#old canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.intro {
+  touch-action: none;
+}
+
+/* Out of sight until 2001 is gone, but there for screen readers. */
+main,
+.bar {
+  position: relative;
+  z-index: 1;
+}
+
+.intro main,
+.intro .bar {
+  opacity: 0;
+}
+
+.intro :is(main, .bar :is(a, button)) {
+  pointer-events: none;
+}
+
+/* Only copy can be selected, so holding the pointer on the wall just winds it up. */
+.wall main {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.wall main .well {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  background: var(--soot);
+  color: var(--bone);
+  translate: 0 -80px;
+}
+
+.skip:focus {
+  translate: 0 0;
+}
+
+/* --- blocks: everything with a body in the wall --------------------------- */
+
+[data-block] {
+  --face: var(--well);
+  --side: var(--well);
+  color: var(--well-ink);
+}
+
+[data-block="plate"] {
+  --face: var(--plate);
+  --side: var(--plate-side);
+  color: var(--plate-ink);
+}
+
+[data-block="key"] {
+  --face: var(--key);
+  --side: var(--key-side);
+  color: var(--key-ink);
+}
+
+/* Without the wall the same blocks are drawn as flat boxes with a solid side. */
+html:not(.wall) section {
+  background: var(--base);
+}
+
+html:not(.wall) [data-block] {
+  background: var(--face);
+}
+
+html:not(.wall) :is([data-block="plate"], [data-block="key"]) {
+  box-shadow: 6px 6px 0 var(--side);
+}
+
+html:not(.wall) [data-block="key"]:not(:disabled):hover {
+  box-shadow: 8px 8px 0 var(--side);
+  translate: -2px -2px;
+}
+
+html:not(.wall) [data-block="key"]:not(:disabled):active {
+  box-shadow: 0 0 0 var(--side);
+  translate: 6px 6px;
+}
+
+[data-ride] {
+  will-change: transform;
+}
+
+:is([data-block="key"], .bank__name) > [data-ride] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+}
+
+.plate {
+  width: fit-content;
+  padding: calc(var(--cell) * 1.2) calc(var(--cell) * 1.5) calc(var(--cell) * 1);
+}
+
+.well {
+  padding: calc(var(--cell) * 1.5);
+}
+
+.well p + p:not([hidden]) {
+  margin-top: 0.8em;
+}
+
+.title {
+  display: block;
+  font-family: "Gasoek One", "Arial Black", sans-serif;
+  font-size: calc(var(--cell) * 7.2);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 0.92;
+}
+
+.title--small {
+  font-size: calc(var(--cell) * 4.6);
+}
+
+.title__line {
+  display: block;
+  white-space: nowrap;
+}
+
+.key {
+  display: inline-grid;
+  min-height: calc(var(--cell) * 4);
+  align-items: center;
+  padding: 0 calc(var(--cell) * 1.6);
+  font-stretch: 112%;
+  font-weight: 780;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.key small {
+  font-size: 0.72em;
+  font-stretch: 100%;
+  font-weight: 560;
+  opacity: 0.78;
+}
+
+.key--quiet {
+  --key: var(--well);
+  --key-side: var(--back, #17111d);
+  --key-ink: var(--well-ink);
+}
+
+p.hint {
+  font-stretch: 112%;
+  font-weight: 760;
+}
+
+/* Wording for people with a keyboard and a mouse, or with fingers. */
+.coarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  /* Stirring the ink sideways must not count as the swipe that goes back a page. */
+  html {
+    overscroll-behavior-x: none;
+  }
+
+  .coarse {
+    display: inline;
+  }
+
+  .fine {
+    display: none;
+  }
+}
+
+/* --- navigation ------------------------------------------------------------- */
+
+.bar {
+  --key: #17111d;
+  --key-side: #000000;
+  --key-ink: #fff4e2;
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--cell) * 1);
+  right: calc(var(--cell) * 2);
+  left: calc(var(--cell) * 2);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.bar nav {
+  display: flex;
+  gap: var(--cell);
+}
+
+.bar :is(a, button) {
+  display: grid;
+  height: calc(var(--cell) * 3);
+  align-items: stretch;
+  font-size: 0.82rem;
+  font-stretch: 112%;
+  font-weight: 720;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+/* The label is opaque and covers its slab, so copy scrolls away underneath it. */
+.bar [data-ride] {
+  width: 100%;
+  justify-content: center;
+  padding: 0 var(--cell);
+}
+
+.wall .bar [data-ride] {
+  background: var(--key);
+  /* covers the visible side of the slab as well */
+  box-shadow: 0 6px 0 var(--key-side);
+}
+
+.wall .bar .on > [data-ride] {
+  clip-path: inset(0 0 -6px);
+}
+
+.bar [aria-current="true"],
+.bar [aria-pressed="true"] {
+  --key: #fff4e2;
+  --key-side: #8a7a5c;
+  --key-ink: #17111d;
+}
+
+.bar__tools {
+  display: flex;
+  gap: var(--cell);
+}
+
+.bar__label {
+  min-width: 5.4em;
+  text-align: left;
+}
+
+/* A pause sign while things move, a play sign while they do not. */
+#motion[aria-pressed="true"] .icon--play,
+#motion[aria-pressed="false"] .icon--pause {
+  display: none;
+}
+
+/* "Motion on" is the normal state, so it does not light up like a chosen option. */
+#motion[aria-pressed="true"] {
+  --key: #17111d;
+  --key-side: #000000;
+  --key-ink: #fff4e2;
+}
+
+/* --- stages: sections that hold still while their wall program runs --------- */
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  /* As high as the window, or higher where the copy needs it. */
+  min-height: max(100vh, calc(var(--cell) * 36));
+  min-height: max(100svh, calc(var(--cell) * 36));
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--cell) * 7) calc(var(--cell) * 4) calc(var(--cell) * 4);
+}
+
+.area {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.project {
+  min-height: 190vh;
+}
+
+.project__body {
+  display: flex;
+  width: calc(var(--cell) * 33);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cell);
+}
+
+.project__body .well {
+  width: 100%;
+}
+
+/* Every project sits differently, so no two screens share a layout. */
+.project--sherl .area {
+  inset: 14% 4% 8% 46%;
+}
+
+.project--neuron .project__body,
+.project--ink .project__body {
+  align-self: flex-end;
+}
+
+.project--marble .project__head {
+  align-self: flex-end;
+}
+
+.project--ink .stage {
+  flex-direction: column-reverse;
+}
+
+.project--ink .project__head {
+  align-self: flex-start;
+}
+
+.project--bits .stage {
+  flex-flow: row wrap;
+  align-content: flex-end;
+  align-items: flex-end;
+  gap: var(--cell);
+}
+
+.project--bits .area {
+  inset: 14% 4% 44% 4%;
+}
+
+/* --- hero ------------------------------------------------------------------- */
+
+.hero {
+  min-height: 135vh;
+}
+
+.hero .stage {
+  justify-content: flex-end;
+}
+
+.hero__area {
+  inset: calc(var(--cell) * 6) 0 calc(var(--cell) * 22) 0;
+}
+
+.hero__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--cell) * 2);
+}
+
+.hero__say {
+  width: calc(var(--cell) * 46);
+}
+
+.lead {
+  font-size: calc(var(--cell) * 2.05);
+  font-stretch: 108%;
+  font-weight: 660;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.hero__keys {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--cell);
+}
+
+.hero__pixel {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  text-wrap: pretty;
+}
+
+.hero__pixel i {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background: var(--pixel, #000066);
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.hero__flat {
+  display: none;
+}
+
+html:not(.wall) .hero__name {
+  margin-bottom: auto;
+  padding-top: calc(var(--cell) * 2);
+}
+
+/* FLORIAN is 4.78 em wide, so it spans the page just like the one in the wall. */
+html:not(.wall) .hero__flat {
+  display: block;
+  color: var(--plate);
+  font-family: "Gasoek One", "Arial Black", sans-serif;
+  font-size: calc((100vw - var(--cell) * 9.4) / 4.78);
+  font-weight: 400;
+  line-height: 0.9;
+  text-shadow: 0.03em 0.03em 0 var(--plate-side);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* --- tools: a playable keyboard ------------------------------------------------ */
+
+.tools {
+  display: flex;
+  min-height: 118vh;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--cell) * 2);
+  padding: calc(var(--cell) * 8) calc(var(--cell) * 4);
+}
+
+.banks {
+  display: grid;
+  gap: calc(var(--cell) * 2);
+}
+
+.bank {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cell);
+}
+
+.bank__name {
+  display: grid;
+  width: calc(var(--cell) * 14);
+  min-height: calc(var(--cell) * 4);
+  flex: none;
+  align-items: center;
+  padding: 0 var(--cell);
+  font-size: 1rem;
+  font-stretch: 112%;
+  font-weight: 760;
+  line-height: 1.15;
+}
+
+.bank ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cell);
+}
+
+.bank button {
+  display: grid;
+  min-width: calc(var(--cell) * 5);
+  height: calc(var(--cell) * 4);
+  place-items: center;
+  padding: 0 calc(var(--cell) * 1.2);
+  font-stretch: 108%;
+  font-weight: 700;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bank--0 { --key: #2d2ae8; --key-side: #12106b; --key-ink: #ffffff; }
+.bank--1 { --key: #ffd400; --key-side: #8f6a00; --key-ink: #17111d; }
+.bank--2 { --key: #ff4a1c; --key-side: #7a1503; --key-ink: #17111d; }
+.bank--3 { --key: #0b6b45; --key-side: #032a1a; --key-ink: #ffffff; }
+
+/* --- about --------------------------------------------------------------------- */
+
+.about {
+  position: relative;
+  padding: 0 calc(var(--cell) * 4);
+}
+
+.about__area {
+  position: absolute;
+  inset: 0 4% auto 48%;
+  height: 100vh;
+}
+
+.about__step {
+  display: flex;
+  width: calc(var(--cell) * 38);
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.about__step .well {
+  width: calc(100% - var(--cell) * 3);
+  margin-left: calc(var(--cell) * 3);
+}
+
+/* --- contact -------------------------------------------------------------------- */
+
+.contact {
+  position: relative;
+  display: flex;
+  min-height: 150vh;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(var(--cell) * 6);
+  padding: calc(var(--cell) * 8) calc(var(--cell) * 4) calc(var(--cell) * 4);
+}
+
+.contact__area {
+  height: 50vh;
+}
+
+.contact__main {
+  display: grid;
+  justify-items: start;
+  gap: var(--cell);
+}
+
+.contact__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cell);
+}
+
+.key--mail {
+  min-height: calc(var(--cell) * 11);
+  padding: 0 calc(var(--cell) * 2.5);
+  font-family: "Gasoek One", "Arial Black", sans-serif;
+  font-size: min(calc(var(--cell) * 7.4), 10.3vw);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--cell) * 2);
+}
+
+.foot__facts {
+  max-width: calc(var(--cell) * 44);
+}
+
+.foot__small {
+  font-size: 0.8rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.counter__digits {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 0.4em;
+  vertical-align: middle;
+}
+
+.counter__digits b {
+  width: 1.25em;
+  background: #0c0208;
+  color: #ff4a1c;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* --- 404 ------------------------------------------------------------------------- */
+
+.lost {
+  position: relative;
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  min-height: calc(var(--cell) * 36);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--cell);
+  padding: calc(var(--cell) * 4);
+}
+
+.lost .well {
+  width: calc(var(--cell) * 36);
+}
+
+.lost__area {
+  inset: 2% 3% 48%;
+}
+
+html:not(.wall) .lost .hero__flat {
+  margin-bottom: auto;
+  font-size: min(40vw, 50vh);
+}
+
+/* --- the flat page needs no free space for the wall's programs ------------------------ */
+
+html:not(.wall, .wait) {
+  & .hero,
+  & .project,
+  & .tools,
+  & .about__step,
+  & .contact {
+    min-height: 0;
+  }
+
+  & .project .stage {
+    position: static;
+    min-height: 0;
+    flex-flow: row wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(var(--cell) * 4);
+    padding-block: calc(var(--cell) * 7);
+  }
+
+  & .project__body {
+    align-self: auto;
+  }
+
+  & .about {
+    padding-block: calc(var(--cell) * 7);
+  }
+
+  & .about__step {
+    padding-bottom: 0;
+  }
+
+  & .about__step + .about__step {
+    margin-top: calc(var(--cell) * 5);
+  }
+
+  & .contact__area {
+    display: none;
+  }
+}
+
+/* --- arrivals: a label is printed once its slab has formed --------------------------- */
+
+:is(.wait, .wall) [data-block] > [data-ride] {
+  clip-path: inset(-20% 100% -20% 0);
+}
+
+.wall [data-block].on > [data-ride] {
+  clip-path: inset(-20% -6% -20% -2%);
+  transition: clip-path 0.42s cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+
+/* The hints and the guessing game are about the wall, so they need one. All sounds come from it, too. */
+html:not(.wall, .wait) :is(.hint, .guess, #sound),
+html.calm #rebuild {
+  display: none;
+}
+
+/* --- phones ------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  html {
+    font-size: 16px;
+    font-weight: 560;
+    /* Whatever gets the focus stops above the navigation, not behind it. */
+    scroll-padding-bottom: calc(var(--cell) * 4 + 14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .stage {
+    padding: calc(var(--cell) * 2) var(--cell) calc(var(--cell) * 6);
+  }
+
+  .title {
+    font-size: min(calc(var(--cell) * 4.1), 12.4vw);
+  }
+
+  .title--small {
+    font-size: calc(var(--cell) * 3.3);
+  }
+
+  .plate {
+    padding: var(--cell);
+  }
+
+  .well {
+    padding: var(--cell);
+  }
+
+  /* One strip along the bottom edge that copy disappears under.
+     It waits for the cubes to land before it shows up. */
+  .bar {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: opacity 0.4s 1.8s;
+  }
+
+  .intro .bar {
+    transition: none;
+  }
+
+  .bar::before {
+    position: absolute;
+    inset: -6px 0 0;
+    background: #000000;
+    content: "";
+  }
+
+  .wall .bar [data-ride] {
+    box-shadow: none;
+  }
+
+  .bar nav {
+    flex: 1;
+    gap: 0;
+  }
+
+  .bar__tools {
+    gap: 0;
+  }
+
+  .bar nav a {
+    flex: 1;
+  }
+
+  .bar [data-ride] {
+    padding: 0;
+  }
+
+  .bar button {
+    width: calc(var(--cell) * 4);
+  }
+
+  .bar :is(a, button) {
+    position: relative;
+    height: calc(var(--cell) * 4);
+    font-size: 0.8rem;
+    font-stretch: 100%;
+  }
+
+  .bar .bar__home {
+    display: none;
+  }
+
+  /* Only the icon is left to see, but the button keeps its name. */
+  .bar__label {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .project__body,
+  .project--neuron .project__body,
+  .project--ink .project__body {
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .project .stage,
+  .project--ink .stage,
+  .project--bits .stage {
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--cell);
+  }
+
+  .project--marble .project__head {
+    align-self: flex-start;
+  }
+
+  .project .area {
+    inset: 3% 3% 52% 3%;
+  }
+
+  .hero__foot,
+  .foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--cell);
+  }
+
+  .hero__say {
+    width: auto;
+  }
+
+  html:not(.wall) .hero .hero__flat {
+    font-size: calc((100vw - var(--cell) * 3.4) / 2.69);
+  }
+
+  html:not(.wall) .hero__flat span {
+    display: block;
+  }
+
+  .lead {
+    font-size: 1.36rem;
+  }
+
+  .hero__keys {
+    flex-flow: row wrap;
+    justify-content: space-between;
+  }
+
+  .hero__keys .key {
+    padding: 0 calc(var(--cell) * 1.1);
+  }
+
+  .hero__area {
+    inset: calc(var(--cell) * 2) 0 calc(var(--cell) * 28) 0;
+  }
+
+  .tools {
+    padding: calc(var(--cell) * 4) var(--cell) calc(var(--cell) * 8);
+  }
+
+  .bank {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .bank__name {
+    width: auto;
+    min-height: calc(var(--cell) * 3);
+  }
+
+  .bank ul {
+    padding-top: var(--cell);
+  }
+
+  .bank button {
+    height: calc(var(--cell) * 3.5);
+    padding: 0 var(--cell);
+    font-size: 0.86rem;
+    font-stretch: 100%;
+  }
+
+  .about {
+    padding: 0 var(--cell);
+  }
+
+  .about__area {
+    inset: 0 3% auto 3%;
+    height: 48vh;
+  }
+
+  .about__step {
+    width: auto;
+    justify-content: flex-end;
+    padding-bottom: calc(var(--cell) * 8);
+  }
+
+  .about__step .well {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .contact {
+    padding: calc(var(--cell) * 4) var(--cell) calc(var(--cell) * 7);
+  }
+
+  .lost {
+    padding: var(--cell);
+  }
+
+  .lost .well {
+    width: 100%;
+  }
+
+  .key--mail {
+    min-height: calc(var(--cell) * 6);
+    padding: 0 var(--cell);
+    font-size: 11.6vw;
+  }
+}
+
+@media (max-width: 380px) {
+  .key {
+    padding: 0 var(--cell);
+  }
+
+  .hero__keys .key {
+    padding: 0 calc(var(--cell) * 0.5);
+  }
+}
+
+/* --- low and wide, like a phone held sideways: title on the left, copy on the right ------ */
+
+@media (min-width: 761px) and (max-height: 540px) {
+  html {
+    font-size: 14.5px;
+  }
+
+  .stage {
+    padding: calc(var(--cell) * 5) calc(var(--cell) * 2) calc(var(--cell) * 2);
+  }
+
+  .well {
+    padding: var(--cell);
+  }
+
+  .title {
+    font-size: calc(var(--cell) * 4.4);
+  }
+
+  .project .stage,
+  .project--ink .stage,
+  .project--bits .stage {
+    flex-flow: row nowrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(var(--cell) * 2);
+  }
+
+  .project .project__head {
+    align-self: flex-start;
+  }
+
+  .project .area {
+    inset: 50% 45% 3% 3%;
+  }
+}
+
+@media print {
+  #wall,
+  .bar,
+  .skip,
+  .area,
+  .guess,
+  .hint,
+  .counter,
+  #rebuild {
+    display: none !important;
+  }
+
+  .hero__flat {
+    display: block !important;
+    font: 400 60pt/1 "Gasoek One", sans-serif;
+    text-shadow: none !important;
+    text-transform: uppercase;
+  }
+
+  html,
+  section,
+  [data-block] {
+    background: none !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+
+  .hero,
+  .project,
+  .stage,
+  .tools,
+  .about__step,
+  .contact {
+    position: static !important;
+    min-height: 0 !important;
+    padding-block: 12pt !important;
+  }
+
+  :is(.wait, .wall) [data-block] > [data-ride] {
+    clip-path: none;
+    transform: none !important;
+  }
+}
+
+/* Buttons that only a script can bring to life. */
+html:not(.js) :is(#motion, #sound, #copy, #rebuild) {
+  display: none;
+}
+

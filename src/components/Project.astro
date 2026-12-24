@@ -1,0 +1,30 @@
+---
+import type { Project } from "../content/site";
+import { themeStyle } from "../content/themes";
+import Icon from "./Icon.astro";
+type Props = { project: Project };
+const { project } = Astro.props;
+const { id, title, text, hint, touch, url, action, language } = project;
+---
+<section class={`project project--${id}`} id={id} data-scene={id} style={themeStyle(id)} aria-labelledby={`${id}-title`}>
+  <div class="stage" data-stage>
+    <div class="area" data-area></div>
+    <div class="project__head">
+      <div class="plate" data-block="plate">
+        <h2 class="title" id={`${id}-title`} data-ride>{title.map((line) => <span class="title__line">{line}</span>)}</h2>
+      </div>
+    </div>
+    <div class="project__body">
+      <div class="well" data-block="well">
+        <div data-ride>
+          <p>{text}</p>
+          {hint && <p class="hint"><span class={touch && "fine"}>{hint}</span>{touch && <span class="coarse">{touch}</span>}</p>}
+          <slot />
+        </div>
+      </div>
+      <a class="key" data-block="key" href={url} target="_blank" rel="noopener">
+        <span data-ride>{action}{language && <small>{language}</small>}<Icon name="out" /></span>
+      </a>
+    </div>
+  </div>
+</section>

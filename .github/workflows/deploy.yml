@@ -1,7 +1,7 @@
 name: Build & deploy deflow.at
 
 # Pull requests are built and checked. A push to `prod` (or a manual run on
-# `prod`) additionally uploads the export to Hetzner.
+# `prod`) additionally uploads the build to Hetzner.
 on:
   push:
     branches: ["prod"]
@@ -15,22 +15,23 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Use Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: "npm"
       - run: npm ci
       - run: npm run lint
-      - run: npx tsc --noEmit
+      - run: npm run check
       - run: npm run build
-      - name: Store Hetzner-ready export
+      - name: Store Hetzner-ready build
         uses: actions/upload-artifact@v4
         with:
           name: deflow-at
-          path: out/
+          path: dist/
           include-hidden-files: true # keeps .htaccess
           if-no-files-found: error
 
@@ -49,7 +50,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: deflow-at
-          path: out
+          path: dist
       - name: Check deployment secrets
         env:
           HOST: ${{ secrets.HETZNER_HOST }}
