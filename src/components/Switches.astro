@@ -1,3 +1,38 @@
 ---
-// Eight switches that make one letter. The scene in wall/scenes/bits.ts runs them.
+// Eight switches that make one letter. The wall draws them; these are the buttons that lie
+// exactly on top. The scene in wall/scenes/bits.ts sets their places and answers them.
+const values = [128, 64, 32, 16, 8, 4, 2, 1];
 ---
+<div class="switches" id="switches" role="group" aria-label="One byte, eight switches">
+  {values.map((value) => <button type="button" aria-pressed="false" aria-label={`Bit ${value}, off`}></button>)}
+  <p class="sr" role="status"></p>
+</div>
+
+<style>
+  /* Without the wall there is nothing to switch. */
+  .switches {
+    position: absolute;
+    display: none;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  :global(.wall) .switches {
+    display: block;
+  }
+
+  .switches button {
+    position: absolute;
+    touch-action: manipulation;
+  }
+
+  .switches[data-live] button {
+    pointer-events: auto;
+  }
+
+  /* The wall raises a frame around the switch instead. */
+  .switches button:focus-visible {
+    box-shadow: none !important;
+    outline: none;
+  }
+</style>
