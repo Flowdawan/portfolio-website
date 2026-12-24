@@ -1012,6 +1012,10 @@ html.calm #rebuild {
 }
 
 @media (max-width: 380px) {
+  .key {
+    padding: 0 var(--cell);
+  }
+
   .hero__keys .key {
     padding: 0 calc(var(--cell) * 0.5);
   }
@@ -1066,6 +1070,14 @@ html.calm #rebuild {
     display: none !important;
   }
 
+  .hero__flat {
+    display: block !important;
+    font: 400 60pt/1 "Gasoek One", sans-serif;
+    text-shadow: none !important;
+    text-transform: uppercase;
+  }
+
+  html,
   section,
   [data-block] {
     background: none !important;
