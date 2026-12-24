@@ -93,10 +93,12 @@ export function showNumbers(wall: () => Wall | null) {
     counter.hidden = !current;
     if (!current) {
       facts.textContent = plain;
+      shown = -1;
       return;
     }
+    // The first count is written before anybody gets here, so that nothing moves in front of their eyes.
     const { top } = counter.getBoundingClientRect();
-    if (top > innerHeight || current.turned === shown) return;
+    if (shown >= 0 && (top > innerHeight || current.turned === shown)) return;
     shown = current.turned;
     const text = String(shown).padStart(7, "0");
     if (digits.childElementCount !== text.length) digits.replaceChildren(...Array.from(text, () => document.createElement("b")));
