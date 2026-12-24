@@ -2,7 +2,7 @@ import { followSections, showNumbers, wireCopy, wireMotion, wireSound } from "./
 import { introWanted, playFlat, playOnWall, Waiting, type Hit } from "./ui/intro";
 import { greetDevelopers, missVisitors, typeOnWall } from "./ui/surprises";
 import { rgb, toHex } from "./wall/color";
-import { mountWall } from "./wall/mount";
+import { mountWall, sectionInView } from "./wall/mount";
 import { OldPage } from "./wall/old-page";
 import type { Scene } from "./wall/scene";
 import { About } from "./wall/scenes/about";
@@ -43,9 +43,9 @@ let page: OldPage | null = null;
 const build = (oldPage: OldPage) =>
   mountWall(oldPage, scenes, sound, () => {
     $("motion")?.setAttribute("hidden", "");
+    goFlat();
     wall = null;
     window.__wall = "flat";
-    goFlat();
   });
 
 /** The colour of the pixel that was clicked decides what the wall turns into. */
@@ -83,8 +83,8 @@ async function bring2001Back(x = innerWidth / 2, y = innerHeight / 2) {
 }
 
 async function setMotion(on: boolean) {
-  // The flat page is much shorter, so stay in the section somebody is looking at.
-  const here = document.elementsFromPoint(innerWidth / 2, innerHeight / 2).find((el) => el.matches("[data-scene]"));
+  if (introWanted()) return !on;
+  const here = sectionInView();
   if (on && !wall) {
     page ??= new OldPage();
     wall = await build(page).catch(() => null);
@@ -97,6 +97,7 @@ async function setMotion(on: boolean) {
   html.classList.toggle("calm", !on);
   window.__wall = on && wall ? wall : "flat";
   if (on) {
+    tuneKeys(true);
     wall?.start();
     wall?.rise();
   } else {
@@ -107,10 +108,17 @@ async function setMotion(on: boolean) {
   return on;
 }
 
+/** The keys of the tools section play notes on the wall. Without it they are just a list. */
+function tuneKeys(on: boolean) {
+  for (const key of document.querySelectorAll<HTMLButtonElement>("[data-tool]")) key.disabled = !on;
+}
+
 /** Without the wall the size of the cells follows the window again. */
 function goFlat() {
   html.classList.remove("wait");
   html.style.removeProperty("--cell");
+  wall?.blocks.letGo();
+  tuneKeys(false);
 }
 
 /** A link to a section still points there, even if the layout has moved a little since. */
@@ -121,55 +129,65 @@ function land() {
 
 const running = () => (html.classList.contains("wall") ? wall : null);
 
+/**
+ * After seven seconds the layout gives up waiting and shows the flat page. Whoever
+ * is reading it by then keeps it; the switch in the navigation still offers the wall.
+ */
+const tooLate = () => !html.classList.contains("wait");
+
 async function boot() {
-  const calm = html.classList.contains("calm");
   const waiting = introWanted() ? new Waiting() : null;
   page = waiting?.page ?? new OldPage();
-  if (!calm) {
+  if (!tooLate()) {
     wall = await build(page).catch((error: unknown) => {
       console.warn("The wall could not be built, showing the flat page instead.", error);
-      html.classList.remove("wall");
       return null;
     });
     $("motion").hidden = !wall;
   }
-  window.__wall = wall ?? "flat";
+  const late = tooLate();
+  const live = late ? null : wall;
+  html.classList.toggle("wall", !!live);
+  html.classList.add("js");
+  window.__wall = live ?? "flat";
 
   const repaint = () => wall?.readColors();
   followSections(repaint);
   wireSound(sound, repaint);
-  wireMotion(!!wall, setMotion);
+  wireMotion(!!live, setMotion);
   wireCopy();
   showNumbers(running);
   typeOnWall(running, () => void bring2001Back());
   missVisitors();
   $("rebuild").addEventListener("click", (e) => void bring2001Back(e.clientX || undefined, e.clientY || undefined));
 
-  if (wall) {
-    greetDevelopers(wall);
+  // Whoever has scrolled in the meantime was still looking at 2001.
+  if (waiting) scrollTo({ top: 0, behavior: "instant" });
+  if (live) {
+    greetDevelopers(live);
+    tuneKeys(true);
     if (waiting) {
-      wall.showOld();
-      wall.draw();
+      live.showOld();
+      live.draw();
       waiting.end();
     }
-    wall.start();
+    live.start();
     html.classList.remove("wait");
-    if (waiting) return playOnWall(wall, page, paintHero, waiting.early);
+    if (waiting) return playOnWall(live, page, paintHero, waiting.early);
     land();
-    wall.rise();
+    live.rise();
     return;
   }
   goFlat();
-  if (waiting) {
-    await playFlat(page, waiting.early);
-    waiting.end();
-  }
+  if (waiting && !late) await playFlat(page, waiting.early);
+  waiting?.end();
 }
 
 /** The 404 page is the same wall with a hole in it, and nothing else. */
 async function bootLost() {
-  if (html.classList.contains("calm")) return;
+  if (tooLate()) return;
   wall = await build(new OldPage()).catch(() => null);
+  if (tooLate()) wall = null;
   window.__wall = wall ?? "flat";
   if (wall) {
     wall.start();

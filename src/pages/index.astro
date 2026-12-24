@@ -63,7 +63,7 @@ let key = 0;
             <h3 class="bank__name" data-block="well"><span data-ride>{group.title}</span></h3>
             <ul>
               {group.tools.map((tool) => (
-                <li><button type="button" data-block="key" data-tool={key++}><span data-ride>{tool}</span></button></li>
+                <li><button type="button" data-block="key" data-tool={key++} disabled><span data-ride>{tool}</span></button></li>
               ))}
             </ul>
           </div>

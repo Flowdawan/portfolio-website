@@ -92,6 +92,7 @@ export class Wall {
   private time = 0;
   private last = 0;
   private raf = 0;
+  private ratio = devicePixelRatio;
   private oldTick = 0;
   private scrollY = scrollY;
   private scrollSpeed = 0;
@@ -150,6 +151,7 @@ export class Wall {
     this.stop();
     this.resize();
     document.documentElement.style.setProperty("--cell", `${this.grid.cell}px`);
+    this.blocks.fit(this.grid.cell);
     this.last = 0;
     let even = false;
     const loop = (now: number) => {
@@ -166,6 +168,11 @@ export class Wall {
       if (resting && even && elapsed < 0.02) return;
       this.last = now;
       if (!resting) this.governor.watch(elapsed);
+      // The window has moved to a screen with finer or coarser pixels. There is no event for that.
+      if (devicePixelRatio !== this.ratio) {
+        this.ratio = devicePixelRatio;
+        this.renderer.resize(this.renderer.width, this.renderer.height);
+      }
       const before = performance.now();
       this.advance(Math.min(elapsed, 0.05));
       this.stats.ms += (performance.now() - before - this.stats.ms) * 0.05;
@@ -195,6 +202,7 @@ export class Wall {
     grid.step(dt);
     this.turned += grid.flips;
     this.sound.clack(grid.flips);
+    grid.flips = 0;
 
     const calm = this.old ? 0 : pointer.presence;
     const wanted = (!this.old && this.main?.scene.pose?.(this.main.frame)) || {};
@@ -269,8 +277,9 @@ export class Wall {
 
   private listen() {
     // Press and hold on the bare wall to wind it up, let go to release it.
+    const { classList } = document.documentElement;
     addEventListener("pointerdown", (e) => {
-      if (this.old || this.pointer.busy || e.button !== 0) return;
+      if (this.old || this.pointer.busy || e.button !== 0 || !classList.contains("wall")) return;
       this.hold = 0.0001;
       this.chargeAt.x = e.clientX;
       this.chargeAt.y = e.clientY;
@@ -386,6 +395,7 @@ export class Wall {
   /** Big letters or digits in the largest gap between the page's blocks. */
   say(text: string, seconds: number, color?: Packed) {
     const { grid, overlay } = this;
+    this.clockMinute = "";
     // The time may also stand in two lines, whichever comes out larger.
     const options = (text.includes(":") ? [[text], text.split(":")] : [[text]]).map((lines) => {
       const aspect = Math.max(...lines.map(proportion)) / (lines.length * LEADING);
@@ -418,8 +428,8 @@ export class Wall {
     }
     const now = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Vienna" });
     if (now === this.clockMinute) return;
-    this.clockMinute = now;
     this.say(now, 1e9);
+    this.clockMinute = now;
   }
 
   /** Holding the pointer down pulls the wall into a crater. */

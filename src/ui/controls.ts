@@ -23,16 +23,23 @@ export function wireMotion(on: boolean, change: (on: boolean) => Promise<boolean
   const button = $<HTMLButtonElement>("motion");
   let state = on;
   setToggle(button, state, "Motion");
+  // Building the wall takes a moment, and a second press must not build a second one.
+  let busy = false;
   button.addEventListener("click", () => {
-    void change(!state).then((now) => {
-      state = now;
-      setToggle(button, state, "Motion");
-      try {
-        localStorage.setItem("deflow:still", state ? "0" : "1");
-      } catch {
-        // Not remembered, then.
-      }
-    });
+    if (busy) return;
+    busy = true;
+    void change(!state)
+      .then((now) => {
+        if (now === state) return;
+        state = now;
+        setToggle(button, state, "Motion");
+        try {
+          localStorage.setItem("deflow:still", state ? "0" : "1");
+        } catch {
+          // Not remembered, then.
+        }
+      })
+      .finally(() => (busy = false));
   });
 }
 
@@ -98,6 +105,6 @@ export function showNumbers(wall: () => Wall | null) {
       if (cell.textContent !== digit) cell.textContent = digit;
     });
     total.textContent = String(shown);
-    facts.textContent = `No images, no 3D library, just ${current.count.toLocaleString("en")} cubes. Your device needs ${current.stats.ms.toFixed(1)} ms to move them all once.`;
+    facts.textContent = `${current.count.toLocaleString("en")} cubes. Your device needs ${current.stats.ms.toFixed(1)} ms to move them all. No images, no 3D library.`;
   }, 250);
 }

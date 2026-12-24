@@ -57,10 +57,15 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: default;
+}
+
 :focus-visible {
   outline: 4px solid var(--soot);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--bone);
+  /* One of the two rings shows on any colour, also on keys with a side. */
+  box-shadow: 0 0 0 3px var(--bone) !important;
 }
 
 .sr {
@@ -103,9 +108,14 @@ button {
 #old {
   position: fixed;
   z-index: 50;
-  inset: 0;
+  top: 0;
+  left: 0;
   display: none;
   overflow: hidden;
+  width: 100%;
+  /* The same size as the wall, so nothing jumps when it takes over. */
+  height: 100vh;
+  height: 100lvh;
   background: #000066;
 }
 
@@ -144,6 +154,9 @@ main,
 .intro main,
 .intro .bar {
   opacity: 0;
+}
+
+.intro :is(main, .bar :is(a, button)) {
   pointer-events: none;
 }
 
@@ -206,12 +219,12 @@ html:not(.wall) :is([data-block="plate"], [data-block="key"]) {
   box-shadow: 6px 6px 0 var(--side);
 }
 
-html:not(.wall) [data-block="key"]:hover {
+html:not(.wall) [data-block="key"]:not(:disabled):hover {
   box-shadow: 8px 8px 0 var(--side);
   translate: -2px -2px;
 }
 
-html:not(.wall) [data-block="key"]:active {
+html:not(.wall) [data-block="key"]:not(:disabled):active {
   box-shadow: 0 0 0 var(--side);
   translate: 6px 6px;
 }
@@ -390,9 +403,9 @@ p.hint {
   position: sticky;
   top: 0;
   display: flex;
-  height: 100vh;
-  height: 100svh;
-  min-height: calc(var(--cell) * 36);
+  /* As high as the window, or higher where the copy needs it. */
+  min-height: max(100vh, calc(var(--cell) * 36));
+  min-height: max(100svh, calc(var(--cell) * 36));
   flex-direction: column;
   justify-content: space-between;
   padding: calc(var(--cell) * 7) calc(var(--cell) * 4) calc(var(--cell) * 4);
@@ -405,7 +418,7 @@ p.hint {
 }
 
 .project {
-  height: 190vh;
+  min-height: 190vh;
 }
 
 .project__body {
@@ -443,8 +456,10 @@ p.hint {
 }
 
 .project--bits .stage {
-  flex-direction: row;
+  flex-flow: row wrap;
+  align-content: flex-end;
   align-items: flex-end;
+  gap: var(--cell);
 }
 
 .project--bits .area {
@@ -454,7 +469,7 @@ p.hint {
 /* --- hero ------------------------------------------------------------------- */
 
 .hero {
-  height: 135vh;
+  min-height: 135vh;
 }
 
 .hero .stage {
@@ -647,7 +662,7 @@ html:not(.wall) .hero__flat {
   min-height: calc(var(--cell) * 11);
   padding: 0 calc(var(--cell) * 2.5);
   font-family: "Gasoek One", "Arial Black", sans-serif;
-  font-size: calc(var(--cell) * 7.4);
+  font-size: min(calc(var(--cell) * 7.4), 10.3vw);
   font-weight: 400;
   letter-spacing: -0.012em;
 }
@@ -723,13 +738,11 @@ html:not(.wall, .wait) {
   & .tools,
   & .about__step,
   & .contact {
-    height: auto;
     min-height: 0;
   }
 
   & .project .stage {
     position: static;
-    height: auto;
     min-height: 0;
     flex-flow: row wrap;
     align-items: flex-start;
@@ -782,6 +795,8 @@ html.calm #rebuild {
   html {
     font-size: 16px;
     font-weight: 560;
+    /* Whatever gets the focus stops above the navigation, not behind it. */
+    scroll-padding-bottom: calc(var(--cell) * 4 + 14px + env(safe-area-inset-bottom, 0px));
   }
 
   .stage {
@@ -789,7 +804,7 @@ html.calm #rebuild {
   }
 
   .title {
-    font-size: calc(var(--cell) * 4.1);
+    font-size: min(calc(var(--cell) * 4.1), 12.4vw);
   }
 
   .title--small {
@@ -804,13 +819,19 @@ html.calm #rebuild {
     padding: var(--cell);
   }
 
-  /* One strip along the bottom edge that copy disappears under. */
+  /* One strip along the bottom edge that copy disappears under.
+     It waits for the cubes to land before it shows up. */
   .bar {
     top: auto;
     right: 0;
     bottom: 0;
     left: 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: opacity 0.4s 1.8s;
+  }
+
+  .intro .bar {
+    transition: none;
   }
 
   .bar::before {
@@ -852,9 +873,18 @@ html.calm #rebuild {
     font-stretch: 100%;
   }
 
-  .bar .bar__home,
-  .bar__label {
+  .bar .bar__home {
     display: none;
+  }
+
+  /* Only the icon is left to see, but the button keeps its name. */
+  .bar__label {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .project__body,
@@ -867,7 +897,7 @@ html.calm #rebuild {
   .project .stage,
   .project--ink .stage,
   .project--bits .stage {
-    flex-direction: column;
+    flex-flow: column nowrap;
     align-items: flex-start;
     justify-content: flex-end;
     gap: var(--cell);
@@ -905,7 +935,7 @@ html.calm #rebuild {
   }
 
   .hero__keys {
-    flex-direction: row;
+    flex-flow: row wrap;
     justify-content: space-between;
   }
 
@@ -981,14 +1011,87 @@ html.calm #rebuild {
   }
 }
 
+@media (max-width: 380px) {
+  .hero__keys .key {
+    padding: 0 calc(var(--cell) * 0.5);
+  }
+}
+
+/* --- low and wide, like a phone held sideways: title on the left, copy on the right ------ */
+
+@media (min-width: 761px) and (max-height: 540px) {
+  html {
+    font-size: 14.5px;
+  }
+
+  .stage {
+    padding: calc(var(--cell) * 5) calc(var(--cell) * 2) calc(var(--cell) * 2);
+  }
+
+  .well {
+    padding: var(--cell);
+  }
+
+  .title {
+    font-size: calc(var(--cell) * 4.4);
+  }
+
+  .project .stage,
+  .project--ink .stage,
+  .project--bits .stage {
+    flex-flow: row nowrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(var(--cell) * 2);
+  }
+
+  .project .project__head {
+    align-self: flex-start;
+  }
+
+  .project .area {
+    inset: 50% 45% 3% 3%;
+  }
+}
+
 @media print {
   #wall,
-  .bar {
-    display: none;
+  .bar,
+  .skip,
+  .area,
+  .guess,
+  .hint,
+  .counter,
+  #rebuild {
+    display: none !important;
+  }
+
+  section,
+  [data-block] {
+    background: none !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+
+  .hero,
+  .project,
+  .stage,
+  .tools,
+  .about__step,
+  .contact {
+    position: static !important;
+    min-height: 0 !important;
+    padding-block: 12pt !important;
   }
 
   :is(.wait, .wall) [data-block] > [data-ride] {
     clip-path: none;
+    transform: none !important;
   }
+}
+
+/* Buttons that only a script can bring to life. */
+html:not(.js) :is(#motion, #sound, #copy, #rebuild) {
+  display: none;
 }
 

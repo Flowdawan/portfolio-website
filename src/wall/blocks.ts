@@ -106,6 +106,15 @@ export class Blocks {
     });
   }
 
+  /** Takes back everything written onto the elements, for as long as there is no wall. */
+  letGo() {
+    for (const { el, ride } of this.all) {
+      el.style.width = el.style.flex = "";
+      if (ride) ride.style.transform = "";
+    }
+    for (const block of this.all) block.last = "";
+  }
+
   /** Call after classes or custom properties changed. */
   readColors() {
     for (const block of this.all) {

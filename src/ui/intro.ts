@@ -14,6 +14,9 @@ export type Hit = Point & { byHand: boolean; pixel: [number, number, number] };
 
 export const introWanted = () => html.classList.contains("intro");
 
+/** Keys that end 2001, besides everything that types a character. */
+const PRESSES = /^(Enter|Escape|Tab|Home|End|Page\w+|Arrow\w+)$/;
+
 /** The page is on: labels appear as soon as the wall has made room for them. */
 function leave2001() {
   html.classList.remove("intro");
@@ -33,7 +36,7 @@ export class Waiting {
   private readonly remember = (e: PointerEvent) => (this.early ??= { x: e.clientX, y: e.clientY });
 
   constructor() {
-    const layout = () => this.page.layout(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 1.5));
+    const layout = () => this.page.layout(host.clientWidth, host.clientHeight, Math.min(devicePixelRatio || 1, 1.5));
     layout();
     host.append(this.page.canvas);
     void document.fonts.load('700 40px "Comic Relief"').then(() => this.page.canvas.isConnected && layout());
@@ -49,6 +52,16 @@ export class Waiting {
   }
 }
 
+/** The finger that ends 2001 lifts over the new page. That must not count as a click there. */
+function swallowClick() {
+  const swallow = (e: Event) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  addEventListener("click", swallow, { capture: true, once: true });
+  window.setTimeout(() => removeEventListener("click", swallow, true), 700);
+}
+
 /** Any click, key or scroll ends 2001. `patience` fires it by itself. */
 function untilTouched(page: OldPage, patience: (press: () => void) => void, early: Point | null = null) {
   return new Promise<Hit>((resolve) => {
@@ -60,12 +73,14 @@ function untilTouched(page: OldPage, patience: (press: () => void) => void, earl
       removeEventListener("keydown", key);
       // Leftover wheel momentum should not carry the visitor past the hero.
       window.setTimeout(() => removeEventListener("wheel", wheel), 1300);
+      if (byHand) swallowClick();
       resolve({ x, y, byHand, pixel: page.pixel(x, y) });
     };
     const press = () => hit({ x: page.button.x + page.button.w / 2, y: page.button.y + page.button.h / 2 }, false);
     const click = (e: PointerEvent) => hit({ x: e.clientX, y: e.clientY }, true);
     const key = (e: KeyboardEvent) => {
-      if (["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      // Shortcuts and function keys belong to the browser.
+      if (e.ctrlKey || e.metaKey || e.altKey || !(e.key.length === 1 || PRESSES.test(e.key))) return;
       if (e.key !== "Tab") e.preventDefault();
       press();
     };
@@ -113,7 +128,7 @@ export async function playFlat(page: OldPage, early: Point | null) {
   host.classList.add("falling");
   host.replaceChildren(canvas);
 
-  const scale = source.width / innerWidth;
+  const scale = source.width / host.clientWidth;
   const size = Math.ceil(source.width / (innerWidth < 700 ? 14 : 34));
   const cols = Math.ceil(source.width / size);
   const rows = Math.ceil(source.height / size);

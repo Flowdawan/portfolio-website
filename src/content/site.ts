@@ -66,7 +66,7 @@ export const projects: Project[] = [
   {
     id: "bits",
     title: ["From Switch", "to Thought"],
-    text: "A short history of computers that you scroll through, from glowing tubes to machines that seem to think.",
+    text: "Scroll through the history of computers in six chapters: tube, transistor, chip, PC, network, thinking machine.",
     hint: "Eight switches make one letter. Flip them.",
     url: "https://bits.deflow.at",
     action: "Read the story",
@@ -100,10 +100,10 @@ export const story = [
   },
   {
     title: "Then the web",
-    text: "Web products end to end: interface, APIs, servers and the pipelines that ship them. I studied Computer Science and Digital Communication, so both how systems behave and how people understand them.",
+    text: "Web products end to end: interface, APIs, servers and the pipelines that ship them. I studied Computer Science and Digital Communication: how systems behave, and how people understand them.",
   },
   {
     title: "Now AI",
-    text: "Today most of my work is putting language models into products people actually use: agents, retrieval and automation, built into working software.",
+    text: "Today most of my work is putting language models into products: agents, retrieval and automation, with the pipelines and security they need to keep running.",
   },
 ];

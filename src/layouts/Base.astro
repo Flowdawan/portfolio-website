@@ -15,17 +15,16 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
 // Runs before the first paint: decides whether this visit starts in 2001. If the
 // main script never arrives, the page simply shows itself after a few seconds.
 const boot = `(function (d, q) {
+  // Storage may be blocked, then every visit is the first one.
+  function read(store, key) { try { return window[store].getItem(key); } catch (e) { return null; } }
   d.classList.add("js");
-  try {
-    // What somebody chose here counts more than the system's setting.
-    var still = localStorage.getItem("deflow:still");
-    var calm = still ? still === "1" : matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calm) return d.classList.add("calm");
-    d.classList.add("wait");
-    setTimeout(function () { if (!window.__wall) d.classList.remove("wait", "intro"); }, 7000);
-    if (d.dataset.page !== "home" || (!/[?&]intro/.test(q) && (sessionStorage.getItem("deflow:seen") || location.hash))) return;
-    d.classList.add("intro");
-  } catch (e) {}
+  // What somebody chose here counts more than the system's setting.
+  var still = read("localStorage", "deflow:still");
+  if (still ? still === "1" : matchMedia("(prefers-reduced-motion: reduce)").matches) return d.classList.add("calm");
+  d.classList.add("wait");
+  setTimeout(function () { if (!window.__wall) d.classList.remove("wait", "intro", "js"); }, 7000);
+  if (d.dataset.page !== "home" || (!/[?&]intro/.test(q) && (read("sessionStorage", "deflow:seen") || location.hash))) return;
+  d.classList.add("intro");
 })(document.documentElement, location.search);`;
 
 // Runs as soon as the wall's canvas exists: with the exact cube size from the
