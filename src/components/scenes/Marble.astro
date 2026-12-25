@@ -1,0 +1,17 @@
+---
+import Card from "../Card.astro";
+import Layer from "../Layer.astro";
+import { BOARD, RAMPS } from "../../book/scenes/marble-track";
+const u = (v: number) => `${v.toFixed(2)}cqw`;
+---
+<Card scene="marble" label="A pop-up marble run" back="#FF6A3D" floor="#E8481F">
+  <svg slot="back" viewBox="0 0 84 60"><circle cx="70" cy="12" r="7" fill="#FFE14D" /></svg>
+  <Layer name="board" x={14} w={BOARD.w} h={BOARD.h} z={18} class="board tap">
+    <svg viewBox={`0 0 ${BOARD.w} ${BOARD.h}`}><path fill="#2B2BD9" d={`M0 0h${BOARD.w}v${BOARD.h}H0z`} /></svg>
+    {RAMPS.map(([x0, y0, x1, y1], k) => (
+      <div class="ramp" data-ramp={k} style={`left:${u(x0)};top:${u(y0)};width:${u(Math.hypot(x1 - x0, y1 - y0))};transform:rotateZ(${((Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI).toFixed(2)}deg)`}><i></i><b></b></div>
+    ))}
+    <div id="marbles"></div>
+  </Layer>
+  <Layer name="cup" x={60} w={26} h={12} z={29} delay={0.34} class="solid"><svg viewBox="0 0 26 12"><path fill="#FFE14D" d="M0 0h26l-3 12H3z" /><text id="caught" class="gasoek" x="13" y="9.8" font-size="9" fill="#17111D">0</text></svg></Layer>
+</Card>

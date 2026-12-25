@@ -1,13 +1,11 @@
 // All copy, links and skills. Every project statement was checked against the
 // live project on 2026-12-24.
 
-import type { ThemeName } from "./themes";
-
 export const site = {
   url: "https://deflow.at",
   title: "Florian, software and AI engineer",
   description:
-    "Florian builds Android and web apps, the AI inside them and the servers they run on. Based in Austria. This page used to be a homepage from 2001.",
+    "Florian builds Android and web apps, the AI inside them and the servers they run on. Based in Austria. This page starts as a homepage from 2001 and turns into a pop-up book.",
   email: "vc@deflow.at",
   github: "https://github.com/Flowdawan",
   repositories: "https://github.com/Flowdawan?tab=repositories",
@@ -15,13 +13,13 @@ export const site = {
 };
 
 export type Project = {
-  id: ThemeName;
-  /** Lines of the big title. */
-  title: string[];
+  id: "sherl" | "neuron" | "marble" | "ink" | "bits";
+  title: string;
+  /** One line for the table of contents. */
+  short: string;
   text: string;
-  /** What you can do with this part of the wall. */
+  /** What to do with the pop-up. `touch` is the same for fingers. */
   hint: string;
-  /** The same for people without a mouse, if it has to say something else. */
   touch?: string;
   url: string;
   action: string;
@@ -32,45 +30,50 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "sherl",
-    title: ["Sherl"],
-    text: "An estimation quiz for 2 to 10 people around one table. You join with a link or a code, everybody guesses in secret on their own phone, and the closest guess gets the point.",
-    hint: "",
+    title: "Sherl",
+    short: "An estimation quiz for one table",
+    text: "An estimation quiz for 2 to 10 people around one table. Everybody guesses in secret on their own phone, and the closest guess gets the point.",
+    hint: "Try a round: how many sweets are in the jar?",
     url: "https://sherl.at",
     action: "Play at sherl.at",
     language: "in German",
   },
   {
     id: "neuron",
-    title: ["Perceptron", "Playground"],
-    text: "A single artificial neuron you can teach by hand. Set down points of two classes, turn its weights yourself, or let it learn where the line belongs.",
-    hint: "Click the wall to add a point and watch the neuron change its mind.",
-    touch: "Tap the wall to add a point and watch the neuron change its mind.",
+    title: "Perceptron Playground",
+    short: "Teach a single artificial neuron",
+    text: "A single artificial neuron you can teach by hand. Set down points of two classes and watch it learn where the line belongs.",
+    hint: "Click the board to add a point. The neuron moves its line.",
+    touch: "Tap the board to add a point. The neuron moves its line.",
     url: "https://neuron.deflow.at",
     action: "Teach the neuron",
     language: "in German",
   },
   {
     id: "marble",
-    title: ["Marble", "Machine"],
-    text: "Put pegs, ramps, bumpers and funnels on a grid, drop a marble, and the track becomes an instrument. Written in plain Canvas and Web Audio, without a library.",
-    hint: "Click to drop a marble. This one is better with sound.",
-    touch: "Tap to drop a marble. This one is better with sound.",
+    title: "Marble Machine",
+    short: "A marble run that makes music",
+    text: "Put pegs, ramps, bumpers and funnels on a grid, drop a marble, and the track becomes an instrument.",
+    hint: "Click the track to drop a marble.",
+    touch: "Tap the track to drop a marble.",
     url: "https://marble.deflow.at",
     action: "Build a track",
     language: "in German",
   },
   {
     id: "ink",
-    title: ["Fluid", "Ink"],
+    title: "Fluid Ink",
+    short: "Ink you can stir",
     text: "Ink you can stir. The whole simulation runs in WebGL shaders on your graphics card.",
-    hint: "Go on, stir it. Click for a fresh drop.",
-    touch: "Go on, stir it. Tap for a fresh drop.",
+    hint: "This one is marbled paper. Click for a drop, drag to comb it.",
+    touch: "This one is marbled paper. Tap for a drop, swipe sideways to comb it.",
     url: "https://ink.deflow.at",
     action: "Stir the real one",
   },
   {
     id: "bits",
-    title: ["From Switch", "to Thought"],
+    title: "From Switch to Thought",
+    short: "The history of computers in six chapters",
     text: "Scroll through the history of computers in six chapters: tube, transistor, chip, PC, network, thinking machine.",
     hint: "Eight switches make one letter. Flip them.",
     url: "https://bits.deflow.at",

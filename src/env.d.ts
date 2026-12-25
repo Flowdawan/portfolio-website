@@ -1,6 +1,6 @@
 /// <reference types="astro/client" />
 
 interface Window {
-  /** The running wall, or "flat" while the page does without it. */
-  __wall?: import("./wall/wall").Wall | "flat";
+  /** Set once the script runs. The layout shows the plain page if it never does. */
+  __book?: { open: boolean };
 }
