@@ -25,6 +25,8 @@ export type Layer = {
   lean: Spring;
   /** Where hop and lean come to rest. Scenes may change it. */
   rest: { hop: number; lean: number };
+  /** The transform it has now. */
+  now: string;
 };
 
 export interface Scene {
@@ -48,23 +50,31 @@ export class Card {
   private drag: { x: number; id: number; far: boolean } | null = null;
   private wasOpened = false;
   private seen = false;
-  private raf = 0;
-  private last = 0;
+  private pose = "";
+  /** Place on the page, measured only when the layout changes. */
+  private place = { top: 0, height: 1 };
   /** While this is false the card stays shut. */
   static allowed = true;
   static readonly all: Card[] = [];
+  /** Scroll position and height of the window, read once per picture. */
+  static scroll = 0;
+  static view = 1;
+  private static readonly awake = new Set<Card>();
+  private static raf = 0;
+  private static last = 0;
 
   constructor(readonly el: HTMLElement) {
     this.world = el.querySelector(".card__world") as HTMLElement;
     for (const layer of el.querySelectorAll<HTMLElement>("[data-layer]")) {
       const { y, z, layer: name, lying, delay } = layer.dataset;
-      const entry: Layer = { el: layer, y: Number(y), z: Number(z), lying: lying !== undefined, delay: Number(delay), up: spring(), hop: spring(), lean: spring(), rest: { hop: 0, lean: 0 } };
+      const entry: Layer = { el: layer, y: Number(y), z: Number(z), lying: lying !== undefined, delay: Number(delay), up: spring(), hop: spring(), lean: spring(), rest: { hop: 0, lean: 0 }, now: "" };
       this.all.push(entry);
       if (name) this.layers.set(name, entry);
     }
     Card.all.push(this);
     new ResizeObserver(() => {
       this.unit = el.clientWidth / 100;
+      this.measure();
       this.scene.resize?.(this.unit);
       this.wake();
     }).observe(el);
@@ -89,27 +99,38 @@ export class Card {
     this.wake();
   }
 
+  measure() {
+    const { top, height } = this.el.getBoundingClientRect();
+    this.place = { top: top + scrollY, height };
+  }
+
   wake() {
-    if (!this.raf && this.seen) {
-      this.last = 0;
-      this.raf = requestAnimationFrame(this.frame);
+    if (!this.seen) return;
+    Card.awake.add(this);
+    if (!Card.raf) {
+      Card.last = 0;
+      Card.raf = requestAnimationFrame(Card.frame);
     }
   }
 
-  private readonly frame = (now: number) => {
-    const dt = this.last ? Math.min(0.04, (now - this.last) / 1000) : 0.016;
-    this.last = now;
-    this.raf = this.step(dt) && this.seen ? requestAnimationFrame(this.frame) : 0;
+  /** One loop for all cards: first read, then write, so that the browser never has to lay out twice. */
+  private static readonly frame = (now: number) => {
+    const dt = Card.last ? Math.min(0.04, (now - Card.last) / 1000) : 0.016;
+    Card.last = now;
+    Card.scroll = scrollY;
+    Card.view = innerHeight;
+    for (const card of Card.awake) if (!card.step(dt) || !card.seen) Card.awake.delete(card);
+    Card.raf = Card.awake.size ? requestAnimationFrame(Card.frame) : 0;
   };
 
   /** How far the scroll position has opened it, 0..1 and a bit more for the layers that come late. */
   private opening() {
     if (!Card.allowed) return 0;
     if (calm.matches) return 2;
-    const { top, height } = this.el.getBoundingClientRect();
-    const from = innerHeight - height * 0.15;
-    const to = Math.max(innerHeight * 0.3, innerHeight - height * 1.05);
-    return clamp((from - top) / Math.max(1, from - to)) * 1.5;
+    const { height } = this.place;
+    const from = Card.view - height * 0.15;
+    const to = Math.max(Card.view * 0.3, Card.view - height * 1.05);
+    return clamp((from - this.place.top + Card.scroll) / Math.max(1, from - to)) * 1.5;
   }
 
   step(dt: number) {
@@ -130,15 +151,19 @@ export class Card {
     }
     busy = !!this.scene.step?.(dt) || busy;
 
-    this.world.style.transform = `rotateX(${(-19 + this.nod.x).toFixed(2)}deg) rotateY(${this.turn.x.toFixed(2)}deg) translateZ(${(-28 * unit).toFixed(1)}px)`;
-    for (const { el, y, z, lying, up, hop, lean } of this.all) {
+    const pose = `rotateX(${(-19 + this.nod.x).toFixed(2)}deg) rotateY(${this.turn.x.toFixed(2)}deg) translateZ(${(-28 * unit).toFixed(1)}px)`;
+    if (pose !== this.pose) this.world.style.transform = this.pose = pose;
+    for (const layer of this.all) {
+      const { y, z, lying, up, hop, lean } = layer;
       // Folded down to the front by a, everything keeps its distance along the paper.
       const a = (1 - up.x) * 88 + 0.01;
       const cos = Math.cos((a * Math.PI) / 180);
       const sin = Math.sin((a * Math.PI) / 180);
       const height = y + hop.x;
       const tilt = lying ? "rotateX(90deg)" : `rotateX(${(-a).toFixed(2)}deg)`;
-      el.style.transform = `translate3d(0,${(-height * cos * unit).toFixed(2)}px,${((z + height * sin) * unit).toFixed(2)}px) ${tilt}${lean.x ? ` rotateZ(${lean.x.toFixed(2)}deg)` : ""}`;
+      const next = `translate3d(0,${(-height * cos * unit).toFixed(2)}px,${((z + height * sin) * unit).toFixed(2)}px) ${tilt}${Math.abs(lean.x) > 0.005 ? ` rotateZ(${lean.x.toFixed(2)}deg)` : ""}`;
+      // Paper that rests costs nothing.
+      if (next !== layer.now) layer.el.style.transform = layer.now = next;
     }
     if (!this.wasOpened && opening >= 1.1) {
       this.wasOpened = true;
@@ -194,12 +219,11 @@ export class Card {
   }
 }
 
-let queued = false;
 addEventListener("scroll", () => {
-  if (queued) return;
-  queued = true;
-  requestAnimationFrame(() => {
-    queued = false;
-    for (const card of Card.all) card.wake();
-  });
+  for (const card of Card.all) card.wake();
 }, { passive: true });
+// Fonts, results and other windows move the cards about.
+new ResizeObserver(() => {
+  for (const card of Card.all) card.measure();
+  for (const card of Card.all) card.wake();
+}).observe(document.body);

@@ -10,6 +10,7 @@ type Live = { x: number; y: number; tile: CanvasRenderingContext2D; draw: Draw }
 const surface = (canvas: HTMLCanvasElement) =>
   canvas.getContext("2d", { alpha: false, willReadFrequently: true }) as CanvasRenderingContext2D;
 
+// The font only holds the characters used in this file. New ones need a new subset.
 const COMIC = `"Comic Relief", "Comic Sans MS", "Chalkboard SE", cursive`;
 const TIMES = `"Times New Roman", Times, serif`;
 const RAINBOW = ["#ff0000", "#ff9900", "#ffff00", "#00ff00", "#00ffff", "#3366ff", "#ff00ff"];
