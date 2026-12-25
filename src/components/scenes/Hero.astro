@@ -1,0 +1,40 @@
+---
+import Card from "../Card.astro";
+import Layer from "../Layer.astro";
+const row = (letters: Array<[string, number]>, size: number, from: number) => {
+  let x = from;
+  return letters.map(([ch, width], k) => {
+    const at = { ch, k, x, w: width * size, h: size * 0.77, size };
+    x += width * size;
+    return at;
+  });
+};
+const top = row([["F", 0.653], ["L", 0.663], ["O", 0.774]], 32, 16.5);
+const front = row([["R", 0.753], ["I", 0.364], ["A", 0.808], ["N", 0.765]], 28.5, 11.7);
+const cabins = Array.from({ length: 12 }, (_, k) => (k * 30 * Math.PI) / 180);
+---
+<Card scene="hero" label="A pop-up card with the name Florian in front of the Giant Ferris Wheel in Vienna. The sky shows the time of day there." back="var(--sky)" floor="#FFD9A8" class="card--hero">
+  <svg slot="back" viewBox="0 0 84 60">
+    <g class="stars" fill="#fff">{[[6, 9, .5], [15, 20, .35], [24, 6, .45], [34, 15, .3], [43, 5, .5], [54, 11, .35], [66, 5, .45], [78, 14, .4], [73, 24, .3], [10, 32, .35], [50, 22, .3]].map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+    <g id="sun"><circle r="6" fill="var(--sun)" /><circle class="moonbite" cx="2.6" cy="-1.6" r="5" fill="var(--sky)" /></g>
+    <g class="clouds" fill="#fff"><path d="M8 17c0-3 5-4 6-1 3-1 5 1 4 3H7c-2 0-2-2 1-2Z" /><path d="M60 9c0-3 5-4 6-1 3-1 6 1 5 3H59c-2 0-2-2 1-2Z" /></g>
+  </svg>
+  <Layer x={9} w={82} h={52} z={6} delay={0.1}>
+    <svg viewBox="0 0 82 52" fill="var(--far)"><path d="M0 52V34h5v-4l4-4 4 4v5h6V22l2-3 1-16 1 16 2 3v9l6-6h13l5 7v4h7v-6l3-3 3 3v3h8v-5h7v5h7v15z" /></svg>
+  </Layer>
+  <Layer name="wheel" x={53} w={36} h={50} z={11} delay={0.2} class="tap">
+    <svg viewBox="0 0 36 50" fill="none" stroke="var(--wheel)" stroke-width="1.1">
+      <path d="M18 18 9 50M18 18l9 32M12 40h12" stroke-width="1.7" />
+      <g id="spokes">
+        <circle cx="18" cy="18" r="14.5" /><circle cx="18" cy="18" r="11.8" stroke-width=".7" />
+        {cabins.map((a) => <path stroke-width=".5" d={`M18 18l${(14.5 * Math.cos(a)).toFixed(2)} ${(14.5 * Math.sin(a)).toFixed(2)}`} />)}
+        {cabins.map((a) => <g transform={`translate(${(18 + 14.5 * Math.cos(a)).toFixed(2)} ${(18 + 14.5 * Math.sin(a)).toFixed(2)})`}><rect class="cabin" x="-2" y="-.6" width="4" height="3.2" rx=".4" fill="#E0301E" stroke="none" /></g>)}
+      </g>
+      <circle cx="18" cy="18" r="1.8" fill="var(--wheel)" stroke="none" />
+    </svg>
+  </Layer>
+  <Layer x={13} w={74} h={14} z={27} delay={0.24} class="solid"><svg viewBox="0 0 74 14"><path fill="#C22A12" d="M0 0h74v14H0z" /></svg></Layer>
+  <Layer x={13} w={74} h={13} y={14} z={27} lying delay={0.24}><svg viewBox="0 0 74 13"><path fill="#E8472A" d="M0 0h74v13H0z" /></svg></Layer>
+  {top.map((l) => <Layer name={`letter${l.k}`} x={l.x} w={l.w} h={l.h} y={14} z={24} delay={0.28 + l.k * 0.04} class="tap letter"><svg viewBox={`0 0 ${l.w} ${l.h}`}><text x={l.w / 2} y={l.h} font-size={l.size}>{l.ch}</text></svg></Layer>)}
+  {front.map((l) => <Layer name={`letter${l.k + 3}`} x={l.x} w={l.w} h={l.h} z={45} delay={0.36 + l.k * 0.04} class="tap letter letter--front"><svg viewBox={`0 0 ${l.w} ${l.h}`}><text x={l.w / 2} y={l.h} font-size={l.size}>{l.ch}</text></svg></Layer>)}
+</Card>

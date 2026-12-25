@@ -1,0 +1,24 @@
+---
+// One piece of paper in a pop-up card. All measures in units: a hundredth of the card's width.
+type Props = {
+  /** Lets the scene move it. */
+  name?: string;
+  x: number;
+  w: number;
+  h: number;
+  /** Height above the floor, distance from the fold. */
+  y?: number;
+  z: number;
+  /** Lies flat instead of standing, with its front edge at z. */
+  lying?: boolean;
+  /** Stands up a little later than the pages. */
+  delay?: number;
+  class?: string;
+  tag?: "div" | "button";
+  [attribute: string]: unknown;
+};
+const { name = "", x, w, h, y = 0, z, lying = false, delay = 0.12, class: extra = "", tag: Tag = "div", ...rest } = Astro.props;
+const u = (v: number) => `${+v.toFixed(3)}cqw`;
+const style = `left:${u(x)};width:${u(w)};height:${u(h)};transform:translate3d(0,${u(-y)},${u(z)})${lying ? " rotateX(90deg)" : ""}`;
+---
+<Tag class:list={["layer", extra]} data-layer={name} data-y={y} data-z={z} data-lying={lying ? "" : undefined} data-delay={delay} style={style} {...rest}><slot /></Tag>

@@ -1,105 +1,86 @@
 ---
-import Guess from "../components/Guess.astro";
 import Icon from "../components/Icon.astro";
 import Project from "../components/Project.astro";
-import Switches from "../components/Switches.astro";
+import AboutCard from "../components/scenes/About.astro";
+import BitsCard from "../components/scenes/Bits.astro";
+import ContactCard from "../components/scenes/Contact.astro";
+import HeroCard from "../components/scenes/Hero.astro";
+import InkCard from "../components/scenes/Ink.astro";
+import MarbleCard from "../components/scenes/Marble.astro";
+import NeuronCard from "../components/scenes/Neuron.astro";
+import SherlCard from "../components/scenes/Sherl.astro";
 import { projects, site, story, toolGroups } from "../content/site";
-import { themeStyle } from "../content/themes";
 import Base from "../layouts/Base.astro";
-const tools = toolGroups.reduce((sum, group) => sum + group.tools.length, 0);
-let key = 0;
+const [sherl, neuron, marble, ink, bits] = projects;
+const contents = [...projects.map(({ id, title, short }) => ({ id, title, short })), { id: "tools", title: "Tools", short: "What I work with" }, { id: "about", title: "About", short: "Android, web, AI" }, { id: "contact", title: "Contact", short: site.email }];
 ---
 <Base>
   <div id="old" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
-
-  <header class="bar" aria-label="Site">
-    <nav aria-label="Sections">
-      <a data-block="key" href="#home" class="bar__home"><span data-ride>Florian</span></a>
-      <a data-block="key" href="#sherl" data-nav="sherl neuron marble ink bits"><span data-ride>Work</span></a>
-      <a data-block="key" href="#tools" data-nav="tools"><span data-ride>Tools</span></a>
-      <a data-block="key" href="#about" data-nav="about"><span data-ride>About</span></a>
-      <a data-block="key" href="#contact" data-nav="contact"><span data-ride>Contact</span></a>
-    </nav>
-    <div class="bar__tools">
-      <button type="button" data-block="key" id="motion" aria-pressed="true"><span data-ride><Icon name="pause" /><Icon name="play" /><span class="bar__label">Motion on</span></span></button>
-      <button type="button" data-block="key" id="sound" aria-pressed="false"><span data-ride><Icon name="sound" /><span class="bar__label">Sound off</span></span></button>
-    </div>
-  </header>
-
   <main id="main">
-    <section class="hero" id="home" data-scene="hero" style={themeStyle("hero")}>
-      <div class="stage" data-stage>
-        <h1 class="hero__name"><span class="sr">Florian, software and AI engineer</span><span class="hero__flat" aria-hidden="true"><span>Flo</span><span>rian</span></span></h1>
-        <div class="area hero__area" data-area></div>
-        <div class="hero__foot">
-          <div class="well hero__say" data-block="well">
-            <div data-ride>
-              <p class="lead">I build Android and web apps, the AI inside them and the servers they run on.</p>
-              <p class="hero__pixel" id="pixel" hidden><i></i><span></span></p>
-              <p class="hint"><span class="fine">Type your name. Or hold the wall and let go.</span><span class="coarse">Hold the wall, then let go.</span></p>
-            </div>
-          </div>
-          <div class="hero__keys">
-            <a class="key" data-block="key" href="#sherl"><span data-ride>See the work<Icon name="down" /></span></a>
-            <a class="key key--quiet" data-block="key" href={`mailto:${site.email}`}><span data-ride>{site.email}</span></a>
-          </div>
-        </div>
+    <section class="page page--hero" id="home">
+      <HeroCard />
+      <div class="copy">
+        <h1 class="sr">Florian, software and AI engineer</h1>
+        <p class="lead">I build Android and web apps, the AI inside them and the servers they run on.</p>
+        <p class="hint"><span class="fine">Drag the card to turn it. Click the letters.</span><span class="coarse">Swipe sideways to turn the card. Tap the letters.</span></p>
+        <p class="keys"><a class="button" href="#contents">Open the book<Icon name="down" /></a><a class="button button--quiet" href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="hint" id="sky"></p>
       </div>
     </section>
 
-    {projects.map((project) => (
-      <Project project={project}>
-        {project.id === "sherl" && <Guess />}
-        {project.id === "bits" && <Switches />}
-      </Project>
-    ))}
+    <nav class="page page--contents" id="contents" aria-labelledby="contents-title">
+      <h2 class="title" id="contents-title">Contents</h2>
+      <ol>{contents.map(({ id, title, short }, k) => <li><a href={`#${id}`}><b>{k + 1}</b><span>{title}<small>{short}</small></span></a></li>)}</ol>
+    </nav>
 
-    <section class="tools" id="tools" data-scene="tools" style={themeStyle("tools")} aria-labelledby="tools-title">
-      <div class="plate" data-block="plate"><h2 class="title title--small" id="tools-title" data-ride><span class="title__line">{tools} keys.</span><span class="title__line hint">Press some.</span></h2></div>
-      <div class="banks">
-        {toolGroups.map((group, g) => (
-          <div class={`bank bank--${g}`}>
-            <h3 class="bank__name" data-block="well"><span data-ride>{group.title}</span></h3>
-            <ul>
-              {group.tools.map((tool) => (
-                <li><button type="button" data-block="key" data-tool={key++} disabled><span data-ride>{tool}</span></button></li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <Project project={sherl} page={1}>
+      <SherlCard slot="card" />
+      <div class="guess">
+        <label><span class="sr">Your guess</span><input type="range" min="30" max="90" value="50" /></label>
+        <output id="guess">50</output>
+        <button type="button" class="button button--small" id="lock">Lock it in</button>
+      </div>
+      <p class="result" id="verdict" aria-live="polite"></p>
+    </Project>
+    <Project project={neuron} page={2}><NeuronCard slot="card" /></Project>
+    <Project project={marble} page={3}><MarbleCard slot="card" /></Project>
+    <Project project={ink} page={4}><InkCard slot="card" /></Project>
+    <Project project={bits} page={5}><BitsCard slot="card" /><p class="result" id="sum" aria-live="polite"></p></Project>
+
+    <section class="page page--tools" id="tools" aria-labelledby="tools-title">
+      <div class="copy copy--wide">
+        <a class="page__no" href="#contents" aria-label="Page 6, back to the contents">6</a>
+        <h2 class="title" id="tools-title">Tools</h2>
+      </div>
+      <div class="folds">{toolGroups.map(({ title, tools }) => <div class="fold"><h3>{title}</h3><p>{tools.join(", ")}</p></div>)}</div>
+    </section>
+
+    <section class="page page--about" id="about" aria-labelledby="about-title">
+      <AboutCard />
+      <div class="copy">
+        <a class="page__no" href="#contents" aria-label="Page 7, back to the contents">7</a>
+        <h2 class="title sr" id="about-title">About</h2>
+        {story.map((step) => <><h3 class="step">{step.title}</h3><p class="text">{step.text}</p></>)}
       </div>
     </section>
 
-    <section class="about" id="about" data-scene="about" style={themeStyle("about")} aria-label="About Florian">
-      <div class="area about__area" data-area></div>
-      {story.map((step) => (
-        <article class="about__step" data-step>
-          <div class="plate" data-block="plate"><h2 class="title title--small" data-ride>{step.title}</h2></div>
-          <div class="well" data-block="well"><p data-ride>{step.text}</p></div>
-        </article>
-      ))}
-    </section>
-
-    <section class="contact" id="contact" data-scene="contact" style={themeStyle("contact")} aria-labelledby="contact-title">
-      <div class="area contact__area" data-area></div>
-      <div class="contact__main">
-        <div class="plate" data-block="plate"><h2 class="title" id="contact-title" data-ride>Write to me</h2></div>
-        <a class="key key--mail" data-block="key" href={`mailto:${site.email}`}><span data-ride>{site.email}</span></a>
-        <div class="contact__keys">
-          <button type="button" class="key key--quiet" data-block="key" id="copy" data-copy={site.email}><span data-ride><Icon name="copy" /><span aria-live="polite">Copy address</span></span></button>
-          <a class="key key--quiet" data-block="key" href={site.github} target="_blank" rel="me noopener"><span data-ride><Icon name="github" />GitHub</span></a>
-          <a class="key key--quiet" data-block="key" href={site.publicKey} download><span data-ride><Icon name="key" />PGP key</span></a>
-        </div>
+    <section class="page page--contact" id="contact" aria-labelledby="contact-title">
+      <ContactCard />
+      <div class="copy">
+        <a class="page__no" href="#contents" aria-label="Page 8, back to the contents">8</a>
+        <h2 class="title" id="contact-title">Write to me</h2>
+        <p><a class="mail" href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="keys">
+          <button type="button" class="button" id="copy" data-copy={site.email}><Icon name="copy" /><span aria-live="polite">Copy address</span></button>
+          <a class="button button--quiet" href={site.github} target="_blank" rel="me noopener"><Icon name="github" />GitHub</a>
+          <a class="button button--quiet" href={site.publicKey} download><Icon name="key" />PGP key</a>
+        </p>
       </div>
-      <footer class="foot">
-        <div class="well foot__facts" data-block="well"><div data-ride>
-          <p id="facts">No images and no 3D library on this page.</p>
-          <p class="counter" id="counter" hidden><span class="counter__digits" aria-hidden="true"></span><span class="sr"></span> cubes turned since you arrived</p>
-          <p class="foot__small">© {new Date().getFullYear()} Florian. Set in <a href="https://github.com/JAMO-TYPEFACE/Gasoek">Gasoek One</a> and <a href="https://github.com/Etcetera-Type-Co/Anybody">Anybody</a>.</p>
-        </div></div>
-        <button type="button" class="key" data-block="key" id="rebuild"><span data-ride><Icon name="back" />Put 2001 back</span></button>
-      </footer>
     </section>
   </main>
+  <footer class="foot">
+    <button type="button" class="button button--quiet" id="rebuild"><Icon name="back" />Put 2001 back</button>
+    <p>© {new Date().getFullYear()} Florian. Drawn in SVG, folded in CSS.</p>
+  </footer>
 </Base>

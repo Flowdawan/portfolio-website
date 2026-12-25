@@ -1,0 +1,18 @@
+---
+import Card from "../Card.astro";
+import Layer from "../Layer.astro";
+const start = 0b01000110;
+---
+<Card scene="bits" label="Eight paper switches and the letter they make" back="#7CF2B8" floor="#4FD697">
+  <svg slot="back" viewBox="0 0 84 60"><path stroke="#4FD697" stroke-width="1.6" fill="none" d="M6 8h14l5 6v14M78 8H64l-5 6v14M6 20h9l5 6v20M78 20h-9l-5 6v20" /></svg>
+  <Layer name="letter" x={26} w={48} h={42} z={18} delay={0.2} class="tap"><svg viewBox="0 0 48 42"><text id="glyph" class="gasoek" x="24" y="42" font-size="54" fill="#FF6FB5">F</text></svg></Layer>
+  {Array.from({ length: 8 }, (_, k) => {
+    const bit = 7 - k;
+    const on = ((start >> bit) & 1) === 1;
+    return (
+      <Layer name={`bit${bit}`} tag="button" type="button" x={10.4 + k * 10} w={9.2} h={17} z={43} delay={0.3 + k * 0.025} class="flap" data-bit={bit} aria-pressed={on ? "true" : "false"} aria-label={`Switch worth ${1 << bit}`}>
+        <span class="flap__in"><span class="flap__off">0</span><span class="flap__on">1</span></span>
+      </Layer>
+    );
+  })}
+</Card>

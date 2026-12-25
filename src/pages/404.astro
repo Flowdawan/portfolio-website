@@ -1,16 +1,20 @@
 ---
+import Card from "../components/Card.astro";
 import Icon from "../components/Icon.astro";
-import { themeStyle } from "../content/themes";
+import Layer from "../components/Layer.astro";
 import Base from "../layouts/Base.astro";
 ---
 <Base title="This page fell out" noindex>
   <main id="main">
-    <section class="lost" data-scene="lost" style={themeStyle("about")}>
-      <span class="hero__flat" aria-hidden="true">404</span>
-      <div class="area lost__area" data-area></div>
-      <div class="plate" data-block="plate"><h1 class="title title--small" data-ride><span class="title__line">This page</span><span class="title__line">fell out</span></h1></div>
-      <div class="well" data-block="well"><p data-ride>There is a hole in the wall where it should be. The front page is still in one piece.</p></div>
-      <a class="key" data-block="key" href="/"><span data-ride><Icon name="back" />Back to the front page</span></a>
+    <section class="page page--about page--lost">
+      <Card scene="lost" label="A pop-up card that says 404" back="#2D2AE8" floor="#201DB8">
+        {["4", "0", "4"].map((digit, k) => <Layer x={13 + k * 25} w={24} h={26} z={[20, 44, 28][k]} delay={0.2 + k * 0.08}><svg viewBox="0 0 24 26"><text class="gasoek" x="12" y="26" font-size="33" fill={["#FFB3D9", "#FF6A3D", "#FFB3D9"][k]}>{digit}</text></svg></Layer>)}
+      </Card>
+      <div class="copy">
+        <h1 class="title">This page fell out</h1>
+        <p class="text">Somebody must have torn it from the book. The rest is still bound.</p>
+        <p><a class="button" href="/"><Icon name="back" />Back to the front page</a></p>
+      </div>
     </section>
   </main>
 </Base>

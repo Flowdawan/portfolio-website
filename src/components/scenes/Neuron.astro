@@ -1,0 +1,12 @@
+---
+import Card from "../Card.astro";
+import Layer from "../Layer.astro";
+---
+<Card scene="neuron" label="A pop-up board with points of two kinds and a line between them" back="#FFD400" floor="#F0B400">
+  <svg slot="back" viewBox="0 0 84 60"><circle cx="12" cy="10" r="4" fill="#fff" /><circle cx="72" cy="10" r="4" fill="#fff" /></svg>
+  <Layer name="board" x={14} w={72} h={52} z={26} class="board tap" data-own="">
+    <svg viewBox="0 0 72 52"><path fill="#15126E" d="M0 0h72v52H0z" /><path stroke="#3A36B8" stroke-width=".4" d={[9, 18, 27, 36, 45, 54, 63].map((x) => `M${x} 0v52`).join("") + [8.7, 17.3, 26, 34.7, 43.3].map((y) => `M0 ${y}h72`).join("")} /></svg>
+    <div class="board__clip"><div id="line"></div></div>
+    <div id="points"></div>
+  </Layer>
+</Card>
