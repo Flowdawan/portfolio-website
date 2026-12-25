@@ -79,7 +79,7 @@ export function ink(card: Card): Scene {
     }
   };
 
-  // A pattern to start with, combed in small portions while the browser has nothing else to do.
+  // A pattern to start with, combed in small portions as soon as somebody comes near.
   for (const [x, y] of [[0.3, 0.4], [0.72, 0.6]]) for (let k = 0; k < 8; k += 1) drop(x * W, y * H, 78 - k * 3);
   const strokes = [[0.1, 0.3, 0.9, 0.38], [0.92, 0.68, 0.12, 0.6], [0.5, 0.02, 0.46, 0.95]].flatMap(([x0, y0, x1, y1]) =>
     Array.from({ length: 12 }, (_, k) => [x0 + ((x1 - x0) * k) / 12, y0 + ((y1 - y0) * k) / 12, x0 + ((x1 - x0) * (k + 1)) / 12, y0 + ((y1 - y0) * (k + 1)) / 12]),
@@ -90,7 +90,12 @@ export function ink(card: Card): Scene {
     sweep(stroke[0] * W, stroke[1] * H, stroke[2] * W, stroke[3] * H);
     window.setTimeout(prepare, 30);
   };
-  window.setTimeout(prepare, 600);
+  const coming = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    coming.disconnect();
+    prepare();
+  }, { rootMargin: "120% 0px" });
+  coming.observe(card.el);
 
   const at = (e: PointerEvent) => ({ x: (e.offsetX / canvas.clientWidth) * W, y: (e.offsetY / canvas.clientHeight) * H });
   let finger: { x: number; y: number; id: number; moved: number } | null = null;
