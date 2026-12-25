@@ -1,0 +1,12 @@
+---
+import Layer from "./Layer.astro";
+type Props = { scene: string; label: string; back: string; floor: string; class?: string };
+const { scene, label, back, floor, class: extra = "" } = Astro.props;
+---
+<div class:list={["card", extra]} data-card={scene} role="group" aria-label={label} style={`--back:${back};--floor:${floor}`}>
+  <div class="card__world">
+    <Layer x={8} w={84} h={56} z={56} lying delay={0} class="paper paper--floor"><i></i></Layer>
+    <Layer x={8} w={84} h={60} z={0} delay={0} class="paper paper--back"><slot name="back" /></Layer>
+    <slot />
+  </div>
+</div>

@@ -2,42 +2,41 @@
 
 Florian's portfolio: [deflow.at](https://deflow.at).
 
-It opens as a homepage from 2001, complete with marquee, visitor counter and a button that says CLICK HERE!!!. Click it, or just wait, and the page turns out to be printed on thousands of mechanical cubes. A shock wave throws them out of the wall, they tumble and land as the new site. The colour of the pixel you clicked decides the colour of the wall.
+It opens as a homepage from 2001, complete with marquee, visitor counter and a button that says CLICK HERE!!!. Click it, or just wait, and the page bursts into hundreds of cubes. Below it lies a pop-up book.
 
-![The 2001 page bursting into cubes](public/og.jpg)
+![A pop-up card with the name Florian in front of the Giant Ferris Wheel in Vienna](public/og.jpg)
 
-## What the wall can do
+## What is in the book
 
-The whole page is one wall of cubes. Titles, text panels and buttons are slabs of it, and every section runs its own small program on the free part:
+A paper scene folds up from every page as you scroll to it. Swipe or drag sideways to turn it, and touch what stands on it:
 
-| Section | What happens |
+| Page | What happens |
 | --- | --- |
-| Hero | FLORIAN in relief. Type anything and your letters take its place. Hold the wall to wind it up, let go to release it. Leave it alone and it tells the time in Vienna. |
-| Sherl | A real round of the estimation quiz: guess how many cubes the wall has, then watch it count itself. |
+| Front page | FLORIAN in front of the skyline of Vienna. The letters jump, the Ferris wheel turns, and the sky shows the real position of the sun over the city. |
+| Sherl | A round of the estimation quiz: guess the sweets in the jar, then watch them being counted. |
 | Perceptron Playground | One artificial neuron learns live. Every point you add contradicts what it believes. |
-| Marble Machine | Marbles run over a track of raised cubes and play it. Drop your own. Now and then one is golden, and the machine pays out. |
-| Fluid Ink | A fluid simulation with one cell per cube. Stir it, or click to drop more ink. |
-| From Switch to Thought | Eight switches make one byte, one byte makes one letter. With all eight on, the next step overflows. |
-| Tools | 35 keys you can play like a piano. Left alone, they play themselves. |
-| About | A phone turns into a web page, the page into a neural network. All three can be used. |
-| Contact | SERVUS, the time in Vienna down to the second, and fireworks where you click. |
+| Marble Machine | A marble run made of paper. |
+| Fluid Ink | Marbled paper: tap for a drop, swipe to comb it. |
+| From Switch to Thought | Eight paper flaps make one byte, one byte makes one letter. |
+| Tools | Strips of paper that fold down. |
+| About | A phone, a web page and a neural network. |
+| Contact | An envelope with a letter in it, and a paper plane. |
 
-There are more things to find. Typing `2001` is one of them.
+Typing `2001` brings the old page back.
 
 ## How it works
 
-- **No framework and no 3D library in the browser.** [Astro](https://astro.build) renders the page to static HTML, everything that moves is plain TypeScript and WebGL2.
-- **One draw call for all cubes.** The state of the wall lives in typed arrays (`src/wall/grid.ts`), moves with springs on the CPU and is uploaded as five small textures. The vertex shader builds the cubes, the fragment shader walks through the height map for the shadows.
-- **Motion blur instead of flicker.** When many cubes fly or turn at once, every frame keeps a part of the one before. Without it, some scenes flashed more often than WCAG 2.3.1 allows, which can hurt people with photosensitive epilepsy.
-- **The page stays a page.** Text, links and buttons are ordinary HTML. Elements with `data-block` tell the wall where to form a slab, and the label then rides on it (`src/wall/blocks.ts`).
-- **The 2001 page is drawn on a canvas** and printed onto the front of the cubes, so the very pixels you clicked are the ones that fly away.
-- **All sounds are synthesised** and stay off until you switch them on.
+- **No framework and no 3D library in the browser.** [Astro](https://astro.build) renders the page to static HTML. The cards are SVG and HTML, folded with CSS 3D transforms.
+- **Springs, and only when needed.** `src/book/card.ts` moves every layer of paper on a spring. The scroll position decides how far a card is open. When everything has come to rest, the animation loop stops.
+- **Phone first.** Text stands still on plain colour. Swiping up and down over a card always scrolls the page, only sideways swipes turn it.
+- **Motion blur instead of flicker.** While the cubes fly, every picture keeps a part of the ones before. Together with larger cubes that shrink in flight, this keeps nearly all of the screen below the three flashes per second of WCAG 2.3.1.
+- **The 2001 page is drawn on a canvas** and printed onto cubes in WebGL2 (`src/intro/shatter.ts`), so the very pixels you clicked are the ones that fly away. The vertex shader calculates every cube from the time since the click. Backwards, the same function puts the page together again.
 
 ## When less is better
 
-- With reduced motion, without WebGL2 or with a graphics driver that cannot draw the wall, the same page appears as flat blocks of colour. There is also a switch for it in the navigation.
-- Slow devices get a lower resolution and shorter shadows until the frame rate is steady (`src/wall/quality.ts`). In a background tab nothing runs.
-- Everything works with the keyboard, and all pairs of text and background colour meet WCAG AA.
+- With reduced motion there is no 2001 page, and all cards are open from the start.
+- Without WebGL2, or on a graphics driver that cannot draw the cubes, the old page simply falls off.
+- Without JavaScript the cards are open, and all texts and links are there.
 
 ## Development
 
@@ -49,17 +48,17 @@ npm run check    # types, including the .astro files
 npm run build    # writes dist/
 ```
 
-2001 plays once per browser session. Add `?intro` to see it again, and `?force` to try the wall on a graphics driver it does not trust.
+2001 plays once per browser session. Add `?intro` to see it again, and `?force` to see the cubes on a graphics driver it does not trust.
 
 | Path | What is in it |
 | --- | --- |
-| `src/content/` | All copy, links and colours |
+| `src/content/` | All copy, links and skills |
 | `src/pages/`, `src/components/`, `src/layouts/` | The markup |
-| `src/wall/` | The wall: simulation, renderer, camera, sound |
-| `src/wall/scenes/` | One file per section |
-| `src/ui/` | Intro, controls and surprises |
+| `src/components/scenes/` | The paper: one file per card |
+| `src/book/` | The mechanics of the cards, and what each one can do |
+| `src/intro/` | The 2001 page and its end |
 
-A scene implements `Scene` from `src/wall/scene.ts`: it gets the free area of its section and writes a colour and a height for every cube, once per frame. `src/wall/scenes/hero.ts` is a good one to start with.
+A new card needs a component made of `Layer`s in `src/components/scenes/` and, if it should react, a function in `src/book/scenes/` that returns a `Scene`. One unit is a hundredth of the width of the card. `About` is the simplest one to start with.
 
 ## Deployment
 
@@ -77,4 +76,4 @@ The workflow needs three repository secrets:
 
 ## Fonts
 
-[Gasoek One](https://github.com/JAMO-TYPEFACE/Gasoek), [Anybody](https://github.com/Etcetera-Type-Co/Anybody) and [Comic Relief](https://github.com/loudifier/Comic-Relief) are self-hosted under the SIL Open Font License, see `src/fonts/`.
+[Gasoek One](https://github.com/JAMO-TYPEFACE/Gasoek), [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) and [Comic Relief](https://github.com/loudifier/Comic-Relief) are self-hosted under the SIL Open Font License, see `src/fonts/`.

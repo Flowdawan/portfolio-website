@@ -1,0 +1,18 @@
+---
+import Card from "../Card.astro";
+import Layer from "../Layer.astro";
+---
+<Card scene="sherl" label="A pop-up jar full of sweets" back="#FFCB2E" floor="#F2A900">
+  <svg slot="back" viewBox="0 0 84 60"><text class="gasoek" x="14" y="50" font-size="58" fill="#F2A900">?</text><text class="gasoek" x="72" y="48" font-size="52" fill="#F2A900">?</text></svg>
+  <Layer x={27} w={46} h={48} z={24} class="tap" name="jar">
+    <svg viewBox="0 0 46 48">
+      <path fill="#E9FBFF" d="M4 0h38v3c3 2 4 4 4 8v31c0 4-2 6-6 6H6c-4 0-6-2-6-6V11c0-4 1-6 4-8z" />
+      <g id="sweets"></g>
+      <path fill="#fff" opacity=".65" d="M4 12c0-2 3-2 3 0v24c0 2-3 2-3 0z" />
+    </svg>
+  </Layer>
+  <Layer name="lid" x={29} w={42} h={8} y={47.4} z={24.4} delay={0.18} class="tap"><svg viewBox="0 0 42 8"><path fill="#E0301E" d="M1 2c0-1 1-2 2-2h36c1 0 2 1 2 2v6H1z" /><path fill="#A81B0D" d="M1 5.5h40V8H1z" /></svg></Layer>
+  <Layer name="tag" x={54} w={36} h={20} z={44} delay={0.34}>
+    <svg viewBox="0 0 36 20"><path fill="#17111D" d="M0 0h36v20H0z" /><text id="tag" class="gasoek" x="18" y="15" font-size="14" fill="#FFCB2E">?</text></svg>
+  </Layer>
+</Card>
