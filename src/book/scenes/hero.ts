@@ -1,4 +1,4 @@
-import type { Card, Scene } from "../card";
+import { Card, type Scene } from "../card";
 
 /** Height of the sun over Vienna in degrees, and how far it is on its way from east to west (-1..1). */
 export function sunOver(now: Date) {
@@ -18,8 +18,8 @@ export function sunOver(now: Date) {
 export function hero(card: Card): Scene {
   const root = card.el.closest("section") as HTMLElement;
   const sun = card.el.querySelector("#sun") as SVGElement;
-  const spokes = card.el.querySelector("#spokes") as SVGElement;
-  const cabins = [...card.el.querySelectorAll<SVGElement>(".cabin")];
+  const spokes = card.el.querySelector("#spokes") as HTMLElement;
+  const cabins = [...card.el.querySelectorAll<HTMLElement>(".cabin")];
   const words = root.querySelector("#sky") as HTMLElement;
 
   const paintSky = () => {
@@ -37,7 +37,7 @@ export function hero(card: Card): Scene {
 
   let angle = 0;
   let speed = 0;
-  let scrolled = scrollY;
+  let scrolled = 0;
   card.layer("wheel").el.addEventListener("click", () => {
     speed += 90;
     card.wake();
@@ -50,17 +50,18 @@ export function hero(card: Card): Scene {
     });
   }
   return {
-    opened: () => (speed = 70),
+    opened: () => (speed = 90),
     step(dt) {
       // Scrolling turns the wheel, too.
-      speed += (scrollY - scrolled) * 0.12;
-      scrolled = scrollY;
-      speed *= Math.exp(-dt * 0.9);
-      if (Math.abs(speed) < 0.6) speed = 0;
+      speed += (Card.scroll - scrolled) * 0.12;
+      scrolled = Card.scroll;
+      speed *= Math.exp(-dt * 1.2);
+      if (Math.abs(speed) < 1.5) speed = 0;
+      if (!speed) return false;
       angle += speed * dt;
-      spokes.setAttribute("transform", `rotate(${angle.toFixed(2)} 18 18)`);
-      for (const cabin of cabins) cabin.setAttribute("transform", `rotate(${(-angle).toFixed(2)})`);
-      return speed !== 0;
+      spokes.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+      for (const cabin of cabins) cabin.style.transform = `rotate(${(-angle).toFixed(2)}deg)`;
+      return true;
     },
   };
 }

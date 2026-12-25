@@ -25,13 +25,15 @@ const cabins = Array.from({ length: 12 }, (_, k) => (k * 30 * Math.PI) / 180);
   <Layer name="wheel" x={53} w={36} h={50} z={11} delay={0.2} class="tap">
     <svg viewBox="0 0 36 50" fill="none" stroke="var(--wheel)" stroke-width="1.1">
       <path d="M18 18 9 50M18 18l9 32M12 40h12" stroke-width="1.7" />
-      <g id="spokes">
-        <circle cx="18" cy="18" r="14.5" /><circle cx="18" cy="18" r="11.8" stroke-width=".7" />
-        {cabins.map((a) => <path stroke-width=".5" d={`M18 18l${(14.5 * Math.cos(a)).toFixed(2)} ${(14.5 * Math.sin(a)).toFixed(2)}`} />)}
-        {cabins.map((a) => <g transform={`translate(${(18 + 14.5 * Math.cos(a)).toFixed(2)} ${(18 + 14.5 * Math.sin(a)).toFixed(2)})`}><rect class="cabin" x="-2" y="-.6" width="4" height="3.2" rx=".4" fill="#E0301E" stroke="none" /></g>)}
-      </g>
       <circle cx="18" cy="18" r="1.8" fill="var(--wheel)" stroke="none" />
     </svg>
+    <div id="spokes">
+      <svg viewBox="0 0 36 36" fill="none" stroke="var(--wheel)" stroke-width="1.1">
+        <circle cx="18" cy="18" r="14.5" /><circle cx="18" cy="18" r="11.8" stroke-width=".7" />
+        {cabins.map((a) => <path stroke-width=".5" d={`M18 18l${(14.5 * Math.cos(a)).toFixed(2)} ${(14.5 * Math.sin(a)).toFixed(2)}`} />)}
+      </svg>
+      {cabins.map((a) => <i class="cabin" style={`left:${((16 + 14.5 * Math.cos(a)) / 0.36).toFixed(2)}%;top:${((17.4 + 14.5 * Math.sin(a)) / 0.36).toFixed(2)}%`}></i>)}
+    </div>
   </Layer>
   <Layer x={13} w={74} h={14} z={27} delay={0.24} class="solid"><svg viewBox="0 0 74 14"><path fill="#C22A12" d="M0 0h74v14H0z" /></svg></Layer>
   <Layer x={13} w={74} h={13} y={14} z={27} lying delay={0.24}><svg viewBox="0 0 74 13"><path fill="#E8472A" d="M0 0h74v13H0z" /></svg></Layer>

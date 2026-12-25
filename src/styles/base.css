@@ -371,6 +371,8 @@ html.intro {
 
 .card {
   container-type: inline-size;
+  /* Its size comes from outside, so changes inside never lay out the page again. */
+  contain: size layout style;
   position: relative;
   width: min(100%, 100svh, 760px);
   aspect-ratio: 1 / 0.93;
@@ -470,6 +472,25 @@ html.intro {
 
 .letter text { fill: #ffb3d9; }
 .letter--front text { fill: #fff; }
+
+#spokes {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+}
+
+#spokes svg {
+  display: block;
+}
+
+.cabin {
+  position: absolute;
+  width: 11.11%;
+  height: 8.89%;
+  background: #e0301e;
+  border-radius: 0.4cqw;
+  transform-origin: 50% 19%;
+}
 
 .board {
   transform-style: preserve-3d;

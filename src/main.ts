@@ -64,10 +64,15 @@ function wire2001() {
   });
 }
 
-for (const el of document.querySelectorAll<HTMLElement>("[data-card]")) {
-  const card = new Card(el);
-  card.scene = scenes[el.dataset.card as string]?.(card) ?? {};
+/** The first card at once, the others one by one, so that the page answers in between. */
+async function openBook() {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-card]")) {
+    const card = new Card(el);
+    card.scene = scenes[el.dataset.card as string]?.(card) ?? {};
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
 }
+void openBook();
 window.__book = { open: true };
 if (document.documentElement.dataset.page === "home") {
   wireCopy();
